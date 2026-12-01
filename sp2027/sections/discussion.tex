@@ -28,7 +28,9 @@ Section~\ref{sec:schulze} lift each; we have implemented none of this.
 First, every range proof and closure disjunction has $O(N)$ branches, so
 the certificate has $O(m^3 N)$ group elements
 (Section~\ref{sec:eval:tally}). Bit decompositions would give $O(m^3
-\log N)$. Second, the witness paths leak (Section~\ref{sec:security}).
+\log N)$, and logarithmic-size range proofs such as
+Bulletproofs~\cite{bunz2018bulletproofs}, which need no trusted setup,
+would shrink each range proof further. Second, the witness paths leak (Section~\ref{sec:security}).
 Certifying the steps of Floyd--Warshall would publish no path. Third,
 with several Schulze winners the verifier accepts any of them, so
 corrupt trustees could choose among tied winners. A few more

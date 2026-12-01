@@ -124,6 +124,8 @@
   title     = {A Toolbox for Verifiable Tally-Hiding E-Voting Systems},
   booktitle = {Computer Security -- ESORICS 2022},
   series    = {LNCS},
+  volume    = {13555},
+  pages     = {631--652},
   publisher = {Springer},
   year      = {2022},
   doi       = {10.1007/978-3-031-17146-8_31},
@@ -184,7 +186,7 @@
   doi       = {10.1007/978-3-030-30625-0_12}
 }
 @inproceedings{cortier2018belenios,
-  author    = {V{\'e}ronique Cortier and Constantin C{\u{a}}t{\u{a}}lin Dr{\u{a}}gan and Fran{\c{c}}ois Dupressoir and Pierre-Yves Strub and Bogdan Warinschi},
+  author    = {V{\'e}ronique Cortier and Constantin C{\u{a}}t{\u{a}}lin Dr{\u{a}}gan and Fran{\c{c}}ois Dupressoir and Bogdan Warinschi},
   title     = {Machine-Checked Proofs for Electronic Voting: Privacy and Verifiability for Belenios},
   booktitle = {IEEE Computer Security Foundations Symposium (CSF)},
   pages     = {298--312},
@@ -207,7 +209,7 @@
   title  = {Coercion-Resistance in Electronic Voting: Design and Analysis},
   school = {Universit{\'e} de Lorraine},
   year   = {2023},
-  note   = {Chapter 6.2: the tally-hiding Condorcet--Schulze protocol of~\cite{cgy2022}, with the benchmarks in Table 14}
+  note   = {Section 6.2: the tally-hiding Condorcet--Schulze protocol of~\cite{cgy2022}, with the benchmarks in Table 14}
 }
 
 @inproceedings{bgr98,
@@ -232,12 +234,11 @@
   note      = {Full version: IACR ePrint 2024/1902}
 }
 @inproceedings{rhk25,
-  author    = {Johannes R{\"o}hr and Nicolas Huber and Ralf K{\"u}sters},
+  author    = {Felix R{\"o}hr and Nicolas Huber and Ralf K{\"u}sters},
   title     = {Improving the Efficiency of {zkSNARKs} for Ballot Validity},
   booktitle = {Electronic Voting (E-Vote-ID 2025)},
   year      = {2025},
   note      = {Full version: IACR ePrint 2025/2286}
-}
 }
 
 % --- Booth-level leakage in India (intro example) ---
@@ -348,7 +349,111 @@
 }
 
 @misc{peregrine,
-  author       = {{The Peregrine Project}},
-  title        = {{Peregrine}},
-  howpublished = {\url{https://peregrine-project.github.io/}}
+  author       = {Eske Hoy Nielsen and Simon Dima and Lucas Escot and Orestis Melkonian and Hugo Segoufin-Chollet and James Chapman and Yannick Forster and Matthieu Sozeau and Bas Spitters},
+  title        = {{Peregrine}: A Middle-End for Code Generation from Proof Assistants},
+  howpublished = {Abstract, TYPES 2026, \url{https://types2026.cse.chalmers.se/abstracts/61.pdf}},
+  year         = {2026}
+}
+
+% --- Related work added for the EuroS&P revision ---
+@article{haselwarter2023ssprove,
+  author    = {Philipp G. Haselwarter and Exequiel Rivas and Antoine Van Muylder and Th{\'e}o Winterhalter and Carmine Abate and Nikolaj Sidorenco and C{\u{a}}t{\u{a}}lin Hri{\c{t}}cu and Kenji Maillard and Bas Spitters},
+  title     = {{SSProve}: A Foundational Framework for Modular Cryptographic Proofs in {Coq}},
+  journal   = {ACM Transactions on Programming Languages and Systems},
+  volume    = {45},
+  number    = {3},
+  pages     = {1--61},
+  year      = {2023},
+  doi       = {10.1145/3594735}
+}
+
+@inproceedings{haselwarter2024lastyard,
+  author    = {Philipp G. Haselwarter and Benjamin Salling Hvass and Lasse Letager Hansen and Th{\'e}o Winterhalter and C{\u{a}}t{\u{a}}lin Hri{\c{t}}cu and Bas Spitters},
+  title     = {The Last Yard: Foundational End-to-End Verification of High-Speed Cryptography},
+  booktitle = {ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP)},
+  pages     = {30--44},
+  year      = {2024},
+  doi       = {10.1145/3636501.3636961}
+}
+
+@article{annenkov2022extracting,
+  author    = {Danil Annenkov and Mikkel Milo and Jakob Botsch Nielsen and Bas Spitters},
+  title     = {Extracting Functional Programs from {Coq}, in {Coq}},
+  journal   = {Journal of Functional Programming},
+  volume    = {32},
+  pages     = {e11},
+  year      = {2022},
+  doi       = {10.1017/S0956796822000077}
+}
+
+@article{forster2024verified,
+  author    = {Yannick Forster and Matthieu Sozeau and Nicolas Tabareau},
+  title     = {Verified Extraction from {Coq} to {OCaml}},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  volume    = {8},
+  number    = {PLDI},
+  pages     = {52--75},
+  year      = {2024},
+  doi       = {10.1145/3656379}
+}
+
+@inproceedings{annenkov2021extracting,
+  author    = {Danil Annenkov and Mikkel Milo and Jakob Botsch Nielsen and Bas Spitters},
+  title     = {Extracting Smart Contracts Tested and Verified in {Coq}},
+  booktitle = {ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP)},
+  pages     = {105--121},
+  year      = {2021},
+  doi       = {10.1145/3437992.3439934}
+}
+
+@misc{sidorenco2024ovn,
+  author       = {Nikolaj Sidorenco and Laura Br{\ae}dder and Lasse Letager Hansen and Eske Hoy Nielsen and Bas Spitters},
+  title        = {A Formal Security Analysis of Blockchain Voting},
+  howpublished = {The Tenth International Workshop on Coq for Programming Languages (CoqPL), co-located with POPL},
+  year         = {2024}
+}
+
+@phdthesis{tiwari2021thesis,
+  author = {Mukesh Tiwari},
+  title  = {Formally Verified Verifiable Electronic Voting Scheme},
+  school = {The Australian National University},
+  year   = {2021}
+}
+
+@inproceedings{ghale2018verified,
+  author    = {Milad K. Ghale and Dirk Pattinson and Ramana Kumar and Michael Norrish},
+  title     = {Verified Certificate Checking for Counting Votes},
+  booktitle = {Verified Software: Theories, Tools, and Experiments (VSTTE 2018)},
+  series    = {LNCS},
+  volume    = {11294},
+  pages     = {69--87},
+  publisher = {Springer},
+  year      = {2018},
+  doi       = {10.1007/978-3-030-03592-1_5}
+}
+
+@inproceedings{almeida2012zkcrypt,
+  author    = {Jos{\'e} Bacelar Almeida and Manuel Barbosa and Endre Bangerter and Gilles Barthe and Stephan Krenn and Santiago Zanella-B{\'e}guelin},
+  title     = {Full Proof Cryptography: Verifiable Compilation of Efficient Zero-Knowledge Protocols},
+  booktitle = {ACM Conference on Computer and Communications Security (CCS)},
+  pages     = {488--500},
+  year      = {2012},
+  doi       = {10.1145/2382196.2382249}
+}
+
+@inproceedings{bpriv2015,
+  author    = {David Bernhard and V{\'e}ronique Cortier and David Galindo and Olivier Pereira and Bogdan Warinschi},
+  title     = {{SoK}: A Comprehensive Analysis of Game-Based Ballot Privacy Definitions},
+  booktitle = {IEEE Symposium on Security and Privacy (S\&P)},
+  pages     = {499--516},
+  year      = {2015},
+  doi       = {10.1109/SP.2015.37}
+}
+
+@inproceedings{hhzz2026sok,
+  author    = {Luke Harrison and Feng Hao and Bowen Zheng and Bingsheng Zhang},
+  title     = {{SoK}: On the Design of Secure Ranking-based E-voting Systems},
+  booktitle = {Electronic Voting (E-Vote-ID 2026)},
+  year      = {2026},
+  note      = {Full version: IACR ePrint 2026/1437}
 }

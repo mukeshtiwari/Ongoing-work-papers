@@ -119,7 +119,10 @@ rankings cast.
 
 The voter's client (\rocq{nizk_encrypt_ballot}), the verifier
 (\rocq{nizk_verify_ballot}, \rocq{compute_final_count}), and the
-trustees' prover (\rocq{nizk_generate_tally}) are extracted to OCaml.
+trustees' prover (\rocq{nizk_generate_tally}) are extracted to OCaml
+with Rocq's standard extraction, which is not verified; verified
+extraction to OCaml~\cite{forster2024verified} would remove it from the
+trusted base.
 The Fiat--Shamir hash (SHAKE-256) and the randomness are parameters of
 the extracted code (Section~\ref{schn_proof}). The example program
 (\rocqfile[Executable/Schulzecode]{src/Executable/Schulzecode}) prints the bulletin board of the
