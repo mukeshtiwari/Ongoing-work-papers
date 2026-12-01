@@ -16,12 +16,14 @@ shows~\cite{lawcom255}. The recommendation is before the Supreme Court of
 India at the time of writing~\cite{totaliser2026}. The finer the
 published result, the more exactly a coercer can check how a group of
 voters behaved.
-Every verifiable Schulze tally published so far reveals one or the other:
-the shuffled ballots~\cite{haines2019verifiable} or the aggregate
-matrix~\cite{vericondor2024}. The tally-hiding systems that reveal neither
-use multi-party computation over threshold
-encryption~\cite{ordinosext2021,cgy2022}, or SNARKs
-with a trusted setup~\cite{kryvos2022}.
+Every verifiable Schulze tally that is not tally-hiding reveals one or
+the other: the shuffled ballots~\cite{haines2019verifiable} or the
+aggregate matrix~\cite{vericondor2024}. The tally-hiding systems that
+reveal neither use multi-party computation over threshold
+encryption~\cite{ordinosext2021,cgy2022}, or general-purpose
+zero-knowledge proofs: SNARKs with a trusted setup~\cite{kryvos2022} or
+transparent hash-based proofs~\cite{pqkryvos2026}. The last two support
+the Smith set, not Schulze.
 
 We present a verifiable Schulze election that publishes neither the
 ballots nor the pairwise counts. It uses only $\Sigma$-protocols: no MPC,

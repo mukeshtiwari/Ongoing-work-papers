@@ -94,7 +94,9 @@ The elections of Section~\ref{sec:eval} run on OCaml.
 Table~\ref{tab:backends} runs a smaller program on other back ends, not
 the Schulze ballot but an approval ballot: seven encrypted votes, each
 with a proof that it encrypts $0$ or $1$.
-Peregrine~\cite{peregrine} compiles the ballot to C, which we build natively with GMP and,
+Peregrine~\cite{peregrine}, a middle-end built on the verified erasure
+of MetaRocq and on the extraction pipelines of Annenkov et
+al.~\cite{annenkov2022extracting}, compiles the ballot to C, which we build natively with GMP and,
 with emscripten and mini-gmp, for 64-bit WebAssembly (wasm64).
 CertiRocq~\cite{anand2017certicoq} compiles it to WebAssembly through
 its verified back end~\cite{meier2025certicoq}. The last path

@@ -4,6 +4,13 @@ verified in the Rocq theorem prover~\cite{the_coq_development_team}.
 This section covers the part that the scheme uses. The artefact has
 more, including the Okamoto and linear-relation protocols and the
 Parallel, And, Eq, and Neq compositions.
+The closest prior formalisation is that of Haines, Goré, and
+Tiwari~\cite{10.1145/3319535.3354247}, who define $\Sigma$-protocols
+and their compositions in Coq and extract verifiers that check published
+election transcripts. Their extracted code checks proofs. The library
+of this section also extracts the provers, which the scheme needs for
+the voter's client and for the trustees, and it has the $n$-ary
+compositions that the membership proofs of Section~\ref{sec:schulze} use.
 
 In an implementation, group elements and field elements are both large integers and
 mixing them up is a known source of bugs~\cite{10.1007/978-3-662-63958-0_24}. 
