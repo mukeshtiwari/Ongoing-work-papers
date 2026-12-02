@@ -1,25 +1,25 @@
 \section{Mechanisation and Extraction}\label{sec:mech}
-The scheme of Section~\ref{sec:schulze} is formalised in four files on
+We formalise the scheme of Section~\ref{sec:schulze} in four files on
 top of the library: \rocqfile[Frontend/Schulze.v]{src/Frontend/Schulze.v} (the ballot, its voter and
 verifier, aggregation), \rocqfile[Backend/SchulzeTally.v]{src/Backend/SchulzeTally.v} (the Schulze
 method over $\mathbb{Z}$, the certificate, its prover and verifier, the
 count), \rocqfile[Utility/SchnorrOrder.v]{src/Utility/SchnorrOrder.v} (the order of elements of the
 Schnorr group) and \rocqfile[Examples/SchulzeIns.v]{src/Examples/SchulzeIns.v} (the instantiation and
-the running example). All of it is generic in the vector space of
-Section~\ref{schn_proof}. These files contain no admitted lemma and no
-axiom, and the soundness, zero-knowledge, and end-to-end theorems below
-are closed under the global context. The
+the running example). All four are generic in the vector space of
+Section~\ref{schn_proof}. Neither they nor the files of the batched
+ballot contain an admitted lemma or an axiom. The soundness, zero-knowledge,
+and end-to-end theorems below are closed under the global context. The
 main theorems are:
 \begin{itemize}\setlength{\itemsep}{0pt}
-  \item \emph{Honest ballots are accepted.} A ballot made by an honest
-  voter, with positions in $[0,m]$, passes the verifier, both in the
-  interactive protocol and with Fiat--Shamir (\rocq{ballot_valid},
+  \item \emph{Honest ballots are accepted.} An honest voter's ballot,
+  with positions in $[0,m]$, passes the verifier, both interactively and
+  with Fiat--Shamir (\rocq{ballot_valid},
   \rocq{nizk_ballot_valid}).
-  \item \emph{Accepted ballots are well formed.} From two accepting runs
-  that share the announcements but differ in the challenge, one can
-  extract a position vector $s$ such that every bit ciphertext encrypts
-  $[s_i < s_j]$. So an accepted ballot encrypts one ranking
-  (\rocq{ballot_sound}, Listing~\ref{lst:ballot-sound}).
+  \item \emph{Accepted ballots are well formed.} An accepted ballot
+  encrypts one ranking (\rocq{ballot_sound}, Listing~\ref{lst:ballot-sound}).
+  From two accepting runs that share the announcements but differ in the
+  challenge, one can extract a position vector $s$ such that every bit
+  ciphertext encrypts $[s_i < s_j]$.
   \item \emph{Ballots reveal nothing.} Every ballot transcript has exactly
   the distribution of a simulator that does not know the ranking
   (\rocq{ballot_zk}).
@@ -47,85 +47,88 @@ main theorems are:
   (\rocq{schulze_end_to_end}, \rocq{count_sound}).
 \end{itemize}
 
-The batched ballot of Section~\ref{sec:batched} is formalised in
-\rocqfile[Frontend/SchulzeSimple.v]{src/Frontend/SchulzeSimple.v}, on top
-of the library's Bayer--Groth zero argument and a generic
+We formalise the batched ballot of Section~\ref{sec:batched} in
+\rocqfile[Frontend/SchulzeSimple.v]{src/Frontend/SchulzeSimple.v}. It
+builds on the library's Bayer--Groth zero argument and on a new generic
 $\Sigma$-protocol for the preimage of a linear map
-(\rocqfile[Crypto/LinearSigma.v]{src/Crypto/LinearSigma.v}). The new
-protocol comes with the usual three theorems: completeness, special
-soundness, and perfect zero-knowledge in the permutation form
-(\rocq{lin_completeness}, \rocq{lin_soundness}, \rocq{lin_shvzk}). For
-the batched ballot itself we prove that the derived key is correct
-(\rocq{com_gd}), that honest ballots are accepted, interactively and
-with Fiat--Shamir (\rocq{ballot3_valid}, \rocq{nizk_ballot3_valid}),
-the soundness and zero-knowledge theorems of Section~\ref{sec:batched}
-(\rocq{ballot3_sound}, \rocq{ballot3_zk}), and the end-to-end theorem:
-either the commitment key is broken, or the certified candidate is a
-Schulze winner of the committed positions (\rocq{schulze_end_to_end3},
-in \rocqfile[Backend/SchulzeSimpleTally.v]{src/Backend/SchulzeSimpleTally.v}).
+(\rocqfile[Crypto/LinearSigma.v]{src/Crypto/LinearSigma.v}). This
+protocol is complete, special-sound, and perfectly special
+honest-verifier zero-knowledge in the permutation form
+(\rocq{lin_completeness}, \rocq{lin_soundness}, \rocq{lin_shvzk}).
+For the batched ballot, we prove that the derived key is correct
+(\rocq{com_gd}) and that honest ballots are accepted, interactively and
+with Fiat--Shamir (\rocq{ballot3_valid}, \rocq{nizk_ballot3_valid}).
+We also prove the soundness and zero-knowledge theorems of
+Section~\ref{sec:batched} (\rocq{ballot3_sound}, \rocq{ballot3_zk}). The end-to-end theorem
+(\rocq{schulze_end_to_end3},
+in \rocqfile[Backend/SchulzeSimpleTally.v]{src/Backend/SchulzeSimpleTally.v})
+says that either the commitment key is broken, or the certified
+candidate is a Schulze winner of the committed positions.
 
 Listing~\ref{lst:ballot-sound} (Appendix~\ref{appendix_listings}) shows
-\rocq{ballot_sound}. Whatever the
-voter's device did, the bits of an accepted ballot are the bits of one
-ranking $s$ with every $s_i \le m$. Its hypotheses are the key relation $h = g^x$, the two
-transcripts, and two side conditions that the generic development cannot
-prove, because they depend on the concrete group. The first,
-\rocq{exp_injective}~\texttt{g}, says that $g$ has order $q$, so that
+\rocq{ballot_sound}: whatever the voter's device did, the bits of an
+accepted ballot are the bits of one ranking $s$ with every $s_i \le m$.
+Its hypotheses are the key relation $h = g^x$, the two transcripts, and
+two side conditions. These depend on the concrete group, so the generic
+development cannot prove them. The first,
+\rocq{exp_injective}~\texttt{g}, says that $g$ has order $q$, so
 $g^a = g^b$ implies $a = b$ in $\mathbb{Z}_q$. The second,
 \rocq{natF_injective}~\texttt{(4m+2)}, says that the field has
-characteristic above $4m+2$, so that the small integers in the
+characteristic above $4m+2$, so the small integers in the
 membership proofs are distinct field elements.
 \rocq{verify_tally_sound} has the same shape for the certificate, with
 the bound $2N^2 + 3N$. Its proof runs the library's extractors
 (\rocq{generalised_or_sigma_soundness_main} and the decryption-proof
-extractor) on every proof of the certificate, and then decodes the
-extracted plaintexts, using that decryption is a homomorphism.
-\rocq{schulze_end_to_end} combines the two theorems with
-\rocq{cdec_aggregate}, which says that the aggregate encrypts the sum of
-the ballots' bits, and with the lemma of Section~\ref{sec:tally}.
+extractor) on every proof of the certificate. It then decodes the
+extracted plaintexts, since decryption is a homomorphism.
+\rocq{schulze_end_to_end} combines the two theorems with the lemma of
+Section~\ref{sec:tally} and with \rocq{cdec_aggregate}, which says that
+the aggregate encrypts the sum of the ballots' bits.
 
-For the Schnorr group, both side conditions are proved once, in
-\rocqfile[Utility/SchnorrOrder.v]{src/Utility/SchnorrOrder.v}. Every
-element other than $1$ of $\{v : v^q = 1 \bmod p\}$ has order $q$ when
-$q$ is prime (\rocq{prime_order}, by Bezout), so exponentiation with it
-is injective (\rocq{pow_injective}). And $\mathbb{Z}_q$ has
-characteristic $q$ (\rocq{natF_injective_below_q}). The instance then
-only has to check $g \ne 1$ and the bound. So \rocq{ballot_sound_ins},
-\rocq{schulze_end_to_end_ins}, and \rocq{count_sound_ins} have no
-hypothesis beyond the transcripts.
+For the Schnorr group, we prove both side conditions once, in
+\rocqfile[Utility/SchnorrOrder.v]{src/Utility/SchnorrOrder.v}. When
+$q$ is prime, every element other than $1$ of
+$\{v : v^q = 1 \bmod p\}$ has order $q$ (\rocq{prime_order}, by
+Bezout), so exponentiation with it is injective (\rocq{pow_injective}).
+And $\mathbb{Z}_q$ has characteristic $q$
+(\rocq{natF_injective_below_q}). The instance then only has to check
+$g \ne 1$ and the bound. So the first-ballot theorems
+\rocq{ballot_sound_ins}, \rocq{schulze_end_to_end_ins}, and
+\rocq{count_sound_ins}, stated in the running example's group
+($q = 2963$, three candidates, five voters), have no hypothesis beyond
+the transcripts.
 
-The zero-knowledge theorems \rocq{ballot_zk} and \rocq{tally_zk} are in
-the permutation form of Section~\ref{schn_proof}, with the simulators of
-Section~\ref{sec:security}. A ballot consists of $m + 2m^2$ proofs and
-a certificate of $O(m^3)$, each with its own randomness. The theorems
-combine the library's simulators, one per proof, into a simulator for
-the whole transcript.
-The ballot simulator computes the $\delta$ ciphertexts from the position
-ciphertexts, as the verifier does.
+The zero-knowledge theorems \rocq{ballot_zk} and \rocq{tally_zk} use the
+permutation form of Section~\ref{schn_proof} and the simulators of
+Section~\ref{sec:security}. A ballot has $m + 2m^2$ proofs and a
+certificate has $O(m^3)$, each with its own randomness. Each theorem
+combines the library's simulators, one per proof, into a simulator for
+the whole transcript. Like the verifier, the ballot simulator computes
+the $\delta$ ciphertexts from the position ciphertexts.
 
-The count is defined by rules (an inductive judgement), in the style of
-the evidence-carrying counters of~\cite{10.1007/978-3-319-66107-0_26,haines2019verifiable}. 
-The judgement
-\rocq{count}~\texttt{:~state -> Type} has four rules: \rocq{ax} starts
-with no ballots, \rocq{cvalid} accepts a ballot, \rocq{cinvalid} rejects
-one, and \rocq{finish} checks the certificate and gives the verdict.
-Every rule keeps the invariant that the ballots seen are exactly the
-accepted and the rejected ones, in some order.
+We define the count as an inductive judgement, in the style of the
+evidence-carrying counters
+of~\cite{10.1007/978-3-319-66107-0_26,haines2019verifiable}. The
+judgement \rocq{count}~\texttt{:~state -> Type} has four rules:
+\rocq{ax} starts with no ballots, \rocq{cvalid} accepts a ballot,
+\rocq{cinvalid} rejects one, and \rocq{finish} checks the certificate
+and gives the verdict. Every rule keeps the invariant that the ballots
+seen are exactly the accepted and the rejected ones, in some order.
 \rocq{compute_final_count} builds a derivation for any list of ballots,
-so the extracted verifier returns its verdict together with the
-evidence. \rocq{count_sound} says that a derivation that ends in a true
-verdict, with rewinding transcripts, names a Schulze winner of the
-rankings cast. 
+so the extracted verifier returns its verdict with the evidence.
+\rocq{count_sound} says that a derivation that ends in a true verdict,
+with rewinding transcripts, names a Schulze winner of the rankings
+cast.
 
-The voter's client (\rocq{nizk_encrypt_ballot}), the verifier
+We extract the voter's client (\rocq{nizk_encrypt_ballot}), the verifier
 (\rocq{nizk_verify_ballot}, \rocq{compute_final_count}), and the
-trustees' prover (\rocq{nizk_generate_tally}) are extracted to OCaml.
-The Fiat--Shamir hash (SHAKE-256) and the randomness are parameters of
-the extracted code (Section~\ref{schn_proof}). The example program
+trustees' prover (\rocq{nizk_generate_tally}) to OCaml. The
+Fiat--Shamir hash (SHAKE-256) and the randomness are parameters of the
+extracted code (Section~\ref{schn_proof}). The example program
 (\rocqfile[Executable/Schulzecode]{src/Executable/Schulzecode}) prints the bulletin board of the
 running example and walks the \rocq{count} derivation ballot by ballot.
 The benchmark program (\rocqfile[Executable/SchulzeBenchcode]{src/Executable/SchulzeBenchcode}) runs the same
 functions at the 2048-bit Helios parameters for any $m$ and $N$
 (Section~\ref{sec:eval}). The Gentoo driver (\rocqfile[Executable/SchulzeGentoocode]{src/Executable/SchulzeGentoocode})
-runs all of them on the published elections
+runs them on the published elections
 (Section~\ref{sec:eval:gentoo}).

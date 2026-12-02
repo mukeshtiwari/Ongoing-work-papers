@@ -11,6 +11,10 @@ with a Chaum--Pedersen proof against $h_i$. The library's
 correctly. Parts (ii)--(iv) need only the randomness of the fresh
 encryptions and do not change. One lemma is not yet mechanised: that $n$
 accepted partial-decryption proofs imply a correct combined decryption.
+On paper it is immediate: special soundness of trustee $i$'s
+Chaum--Pedersen proof gives its share $d_i = c_1^{x_i}$ for the $x_i$
+with $h_i = g^{x_i}$, so $\prod_i d_i = c_1^{\sum_i x_i}$ is the
+decryption share under $h = g^{\sum_i x_i}$.
 The sharing is $n$-of-$n$: internal privacy needs only one honest
 trustee, but every trustee must take part in the tally. A $t$-of-$n$ sharing would
 add Shamir shares and Lagrange interpolation.

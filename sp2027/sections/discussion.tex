@@ -3,28 +3,31 @@
 \textbf{Shared key.} The mechanised tally decrypts with a single trustee
 key. A deployment shares it $n$-of-$n$ among the trustees
 (Appendix~\ref{app:extensions}). Ballots, aggregation, and parts
-(ii)--(iv) of the certificate do not change, but one lemma of the shared
+(ii)--(iv) of the certificate do not change. One lemma of the shared
 variant is not yet mechanised: that $n$ accepted partial-decryption
 proofs imply a correct combined decryption.
 
 \textbf{Fiat--Shamir.} The step from the interactive proofs to
-Fiat--Shamir is on paper (Section~\ref{sec:security}). The non-interactive theorems
-(\rocq{nizk_ballot_valid}, \rocq{nizk_tally_complete}) are completeness
-statements, and soundness is stated in the rewinding form of special
-soundness. Connecting the library to a formalisation of the random
-oracle model~\cite{10.1007/11617990_3} is future work. The mechanised
-hash input holds the ciphertexts, commitments, witness paths, and
-announcements, but not the election parameters $g$, $h$, and the
+Fiat--Shamir is not mechanised. The first ballot and the certificate have
+one challenge each, and the standard argument for special-sound
+$\Sigma$-protocols applies~\cite{afkr23}. For the batched ballot, whose
+challenges come in three rounds, a bound is open. The non-interactive
+theorems (\rocq{nizk_ballot_valid}, \rocq{nizk_tally_complete}) are
+completeness statements. Soundness is stated in the rewinding form of
+special soundness. Connecting the library to a formalisation of the
+random oracle model~\cite{10.1007/11617990_3} is future work. The
+mechanised hash input holds the ciphertexts, commitments, witness paths,
+and announcements, but not the election parameters $g$, $h$, and the
 commitment key. The hash is a parameter of every non-interactive
 theorem, so the theorems hold for any fixed prefix of the hash input.
 Our driver prefixes each ballot query with the voter's credential. A
 deployment must also prefix the election parameters and an election
-identifier, as strong Fiat--Shamir asks~\cite{bpw12}; this changes no
+identifier, as strong Fiat--Shamir asks~\cite{bpw12}. This changes no
 proof.
 
 \textbf{Limits of the certificate.} The certificate has three limits.
-Appendix~\ref{app:extensions} sketches how the tools of
-Section~\ref{sec:schulze} lift each; we have implemented none of this.
+Appendix~\ref{app:extensions} sketches how to lift each with the
+tools of Section~\ref{sec:schulze}. We have implemented none of this.
 First, every range proof and closure disjunction has $O(N)$ branches, so
 the certificate has $O(m^3 N)$ group elements
 (Section~\ref{sec:eval:tally}). Bit decompositions would give $O(m^3

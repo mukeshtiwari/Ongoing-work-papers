@@ -1,101 +1,96 @@
 \section{Introduction}\label{sec:intro}
-In a ranked-choice election with $m$ candidates there are $m!$ possible
-rankings, and more if ties are allowed. With a few hundred voters, a
-published ballot is therefore often unique, and a unique ballot
-identifies its voter. A coercer uses this in the \emph{Italian attack}:
-they tell a voter to cast one unusual ranking and then look for it on the
-board. Publishing the pairwise counts instead of the ballots does not
-stop the leak. In India, the votes of every polling station are counted
-and published separately, so the result shows how each village voted. In
-the 2019 general election a Union minister told voters that villages
-would be graded A to D by the share of votes they gave her party, and
-that development work would follow the grades~\cite{sabrang2019}. In 2015
-the Law Commission of India recommended mixing the votes of several
-stations in a totaliser before counting, so that no station-level pattern
-shows~\cite{lawcom255}. The recommendation is before the Supreme Court of
-India at the time of writing~\cite{totaliser2026}. The finer the
-published result, the more exactly a coercer can check how a group of
-voters behaved.
-Every verifiable Schulze tally published so far reveals one or the other:
-the shuffled ballots~\cite{haines2019verifiable} or the aggregate
-matrix~\cite{vericondor2024}. The tally-hiding systems that reveal neither
-use multi-party computation over threshold
-encryption~\cite{ordinosext2021,cgy2022}, or SNARKs
-with a trusted setup~\cite{kryvos2022}.
+Publishing the ballots of a ranked election, or even its pairwise
+counts, can reveal how people voted. With $m$ candidates there are $m!$
+possible rankings, and more if ties are allowed. With a few hundred
+voters, a published ballot is therefore often unique, and a unique ballot
+identifies its voter. A coercer exploits this in the \emph{Italian
+attack}: they tell a voter to cast one unusual ranking and then look for
+it on the board. The finer the published result, the more exactly a coercer can check how a group of voters behaved. In
+India, the votes of every polling station are counted and published
+separately, so the result shows how each village voted. In the 2019
+general election a Union minister told voters that villages would be
+graded A to D by the share of votes they gave her party. She added that
+development work would follow the grades~\cite{sabrang2019}. In 2015 the
+Law Commission of India recommended mixing the votes of several stations
+in a totaliser before counting, so that no station-level pattern
+shows~\cite{lawcom255}. The recommendation is now before the Supreme
+Court of India~\cite{totaliser2026}.
+
+Existing verifiable Schulze tallies reveal
+either the shuffled ballots~\cite{haines2019verifiable} or the pairwise
+counts~\cite{vericondor2024}, or hide both with multi-party computation
+over threshold encryption~\cite{ordinosext2021,cgy2022}. Other
+tally-hiding systems use SNARKs with a trusted setup~\cite{kryvos2022}.
 
 We present a verifiable Schulze election that publishes neither the
-ballots nor the pairwise counts. It uses only $\Sigma$-protocols: no MPC,
-no SNARKs, no shuffles, and no trusted setup. A ballot is a matrix of
+ballots nor the pairwise counts. It uses only $\Sigma$-protocols, with no
+multi-party computation and no SNARKs. A ballot is a matrix of
 encrypted pairwise bits, tied to an encrypted position vector that holds
 the voter's ranking. The voter proves the ballot well formed with
 membership proofs on ciphertexts that the verifier computes itself. The
 pairwise counts are added up under encryption and never decrypted on the
 board. The trustees then prove the winner correct with a zero-knowledge
-certificate, which shows that the strongest-path matrix is the closure
-of the defeat matrix (Section~\ref{sec:bg:schulze}). The certificate has
+certificate. It shows that the strongest-path matrix is the closure of
+the defeat matrix (Section~\ref{sec:bg:schulze}). The certificate has
 about $m^3$ proofs, however many people vote. But each proof hides a
-count between $0$ and $N$ by listing every possible value as a branch,
-so its size grows with $N$, and the certificate grows linearly with the
-number of voters. In the
-terminology of Kryvos~\cite{kryvos2022} the scheme is \emph{publicly}
-tally-hiding: the trustees learn the pairwise counts, and, as long as
-they keep them secret, the public learns the winner and the
-certificate's witness paths, but no margin.
+count between $0$ and $N$, the number of voters, by listing every
+possible value as a branch. The certificate therefore grows linearly
+with $N$. In the terminology of Kryvos~\cite{kryvos2022}, the scheme is \emph{publicly} tally-hiding.
+The trustees learn the pairwise counts. As long as they keep them
+secret, the public learns the winner and the certificate's witness
+paths. These reveal who wins some head-to-head contests and how some
+defeat strengths compare, but no count.
 
 Every proof in the scheme comes from a certified library of
 $\Sigma$-protocols in the Rocq theorem prover. On top of the library's
-theorems we machine-check the scheme's two central properties: an
-accepted ballot encrypts a single ranking, and an accepted certificate
-names a Schulze winner of the encrypted ballots. Rocq is a constructive
-theorem prover, so we extract the client, the verifier, and the trustees'
-prover from these proofs as executable code. The same library, set up
-with Belenios's parameters, is a test oracle for Belenios's verifier. It
-showed that an audit tool reported ``all checks passed'' on an election
-containing an invalid ballot (Section~\ref{sec:eval:oracle}).
+theorems, we machine-check that the scheme's ballots and certificates
+are sound. Because Rocq is constructive, we extract the client, the
+verifier, and the trustees' prover from these proofs as executable code.
+Set up with Belenios's parameters, the same library is also a test
+oracle for Belenios's verifier (Section~\ref{sec:eval:oracle}).
 
 \subsection{Contributions}
 \begin{enumerate}
   \item \textbf{A publicly tally-hiding Schulze election from
-  $\Sigma$-protocols alone} (Section~\ref{sec:schulze}). Ballots are
-  encrypted pairwise bits tied to an encrypted position vector, the
-  counts are added up under encryption, and the winner is proved correct
-  by a zero-knowledge certificate of $O(m^3)$ proofs and $O(m^3 N)$
-  group elements. The scheme needs no shuffle and no
-  trusted setup, where Kryvos needs Groth16. On one core the extracted
-  prover certifies a $17$-candidate, $96$-voter election in $41$ minutes
-  (verification $21$ minutes). A prover that runs the same
-  extracted proof functions in twelve processes certifies ten candidates
-  and $64$ voters in $19$ seconds, and ten candidates and $1024$ voters
-  in $5.7$ minutes.
+  $\Sigma$-protocols alone} (Section~\ref{sec:schulze}). Each ballot ties
+  encrypted pairwise bits to an encrypted position vector. A
+  zero-knowledge certificate of $O(m^3)$ proofs and $O(m^3 N)$ group elements proves the
+  winner correct. The scheme needs no shuffle and no trusted setup, whereas
+  Kryvos needs Groth16. On one core the extracted prover certifies a
+  $17$-candidate, $96$-voter election in $41$ minutes (verification $21$
+  minutes). A prover that runs the same extracted proof functions in
+  twelve processes certifies ten candidates and $64$ voters in $19$
+  seconds, and ten candidates and $1024$ voters in $5.7$ minutes.
   \item \textbf{Machine-checked ballot and certificate soundness}
   (Section~\ref{sec:mech}). We prove in Rocq that an accepted ballot
   encrypts a single ranking (\rocq{ballot_sound}), and that an accepted
   certificate names a Schulze winner of the encrypted pairwise counts
-  (\rocq{verify_tally_sound}). Every ballot and certificate transcript
-  can be simulated perfectly from the public ciphertexts and, for the
-  certificate, the witness paths (\rocq{ballot_zk}, \rocq{tally_zk}).
-  Together, accepted ballots and an accepted certificate name a Schulze
-  winner of the rankings the voters cast (\rocq{schulze_end_to_end}).
-  The client and the verifier extracted from the Rocq proofs run on the
-  $13$ Gentoo council elections of 2011--2023: every published ballot is
-  accepted, every certificate verifies, and every certified winner is the
-  first-seat winner of Gentoo's official count
-  (Section~\ref{sec:eval:gentoo}).
+  (\rocq{verify_tally_sound}). A simulator reproduces every ballot
+  transcript perfectly from the public ciphertexts, and every certificate
+  transcript from the public ciphertexts and the witness paths
+  (\rocq{ballot_zk}, \rocq{tally_zk}). Together, accepted ballots and an
+  accepted certificate name a Schulze winner of the rankings the voters
+  cast, in the rewinding form of special soundness
+  (\rocq{schulze_end_to_end}). The extracted client and verifier run on
+  the $13$ Gentoo council elections of 2011--2023. Every published ballot is accepted, every certificate
+  verifies, and every certified winner is the first-seat winner of
+  Gentoo's official count (Section~\ref{sec:eval:gentoo}).
   \item \textbf{A certified $\Sigma$-protocol library}
   (Section~\ref{schn_proof}). It proves completeness, special soundness,
   and special honest-verifier zero-knowledge for the Schnorr,
   Chaum--Pedersen, encryption, and decryption proofs and their $n$-ary
   compositions. It works for any group and is extracted to executable
-  code. Used as a test oracle for Belenios's verifier, the extracted code
-  found a defect in an audit tool (Section~\ref{sec:eval:oracle}). The
-  Rocq proofs are at
+  code. As a test oracle, the extracted code found that Belenios's audit tool
+  reported ``all checks passed'' on an election containing an invalid
+  ballot (Section~\ref{sec:eval:oracle}).
+  The Rocq proofs are at
   \textcolor{rocqlink}{\url{https://anonymous.4open.science/r/SigmaProtocol-EBA5/README.md}},
   and their documentation is at
   \textcolor{rocqlink}{\url{https://anonymous.4open.science/r/SigmaProtocol-EBA5/doc/html/toc.html}}.
 \end{enumerate}
 
-Sections~\ref{sec:background} and~\ref{schn_proof} give background and
-the library, Sections~\ref{sec:schulze}--\ref{sec:eval} the scheme, its
-mechanisation, and the evaluation, and Section~\ref{sec:discussion} what
-is not covered. Rocq names and terms
+Section~\ref{sec:background} gives background and
+Section~\ref{schn_proof} the library. Sections~\ref{sec:schulze}--\ref{sec:eval}
+cover the scheme, its mechanisation, and its evaluation, and
+Section~\ref{sec:discussion} what is not covered. Rocq names and terms
 in \textcolor{rocqlink}{blue} link to their definitions in the artefact.

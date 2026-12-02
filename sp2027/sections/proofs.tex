@@ -1,4 +1,4 @@
-\section{The Batched Ballot: Example, Comparison, and Proof Sketches}\label{app:batched}
+\section{The Batched Ballot: Example, Comparison, and Outlines of the Mechanised Proofs}\label{app:batched}
 \textbf{Worked example:} Take the ballot of Table~\ref{tab:example-ballot}, $s = (0, 1, 1)$, so
 $m = 3$ and $L = 2$ (values of $v$ below $4$). Cell $(A, B)$ has $\delta
 = 1$, $b = 1$, $p = 1$, $v = -1 + 2 - 1 = 0$, bits $X = (0, 0)$. Cell
@@ -80,5 +80,5 @@ in $\langle h_1 \rangle$. Reading $C_\delta$ as a commitment to $\delta$
 under $\mathbf{g}$ means the derived key needs no logarithms of its own.
 Like the library's Bayer--Groth proofs, the last step writes each
 commitment generator as a power of $h_1$, $g_j = h_1^{e_j}$. Such
-exponents exist for every key in the subgroup; the proof uses them only
+exponents exist for every key in the subgroup. The proof uses them only
 to exhibit the bijection, and the simulator never needs them.

@@ -44,33 +44,34 @@
 \begin{abstract}
 In a ranked-choice election with $m$ candidates there are $m!$ possible
 rankings, so a published ballot is often unique and identifies its voter
-(the \emph{Italian attack}). In a small electorate, published pairwise
-counts can still reveal how voters voted. Verifiable tallies for the Schulze method
-publish one or the other. The tally-hiding systems that publish neither
-rely on multi-party computation or on SNARKs with a trusted setup.
+(the \emph{Italian attack}). In a small electorate, even published
+pairwise counts can reveal how voters voted. 
+Existing verifiable Schulze
+tallies either publish one or the other, or hide both with multi-party
+computation. Other tally-hiding systems use SNARKs with a trusted setup.
 
 We present a verifiable Schulze election that publishes neither and uses
-only $\Sigma$-protocols. The public learns the winner and the direction
-of some head-to-head defeats, but no margin. A
+only $\Sigma$-protocols. The trustees learn the pairwise counts. While
+they keep them secret, the public learns the winner, who wins some head-to-head contests,
+and how some defeat strengths compare, but no count. A
 ballot is a matrix of encrypted pairwise bits tied to an encrypted
-ranking, and the voter proves it well formed with membership proofs. 
-The pairwise counts are added up under encryption and never
-decrypted on the bulletin board. The trustees prove the winner correct
-with a zero-knowledge certificate of $O(m^3)$ proofs. Every proof comes 
-from a certified
-library of $\Sigma$-protocols in the Rocq theorem prover. The library has
-machine-checked completeness, special soundness, and zero-knowledge for
-the standard protocols and their $n$-ary compositions, and is extracted
-to OCaml. In addition, our proofs also compile to C, WebAssembly, and
-CakeML. We extract the client and the verifier
-from these proofs and run them on the thirteen Gentoo council elections
-of 2011--2023. They certify the first-seat winner of Gentoo's count in
-every one.
+ranking. The voter proves the ballot well formed with membership proofs. 
+The pairwise counts are added up under encryption and never decrypted on the
+bulletin board. The trustees prove the winner correct with a
+zero-knowledge certificate of $O(m^3)$ proofs. Every proof comes from a
+certified library of $\Sigma$-protocols in the Rocq theorem prover. The library
+has machine-checked completeness, special soundness, and zero-knowledge
+for the standard protocols and their $n$-ary compositions, and is
+extracted to OCaml. The library's code also compiles to C, WebAssembly,
+and CakeML, which we demonstrate on an approval ballot. We run the
+extracted client and verifier on the thirteen Gentoo council
+elections of 2011--2023. In every one, they certify the first-seat
+winner of Gentoo's count.
 
-The certified library is also a test oracle for deployed systems.
-Comparing it with the Belenios verifier on the same election data
-revealed a bug that accepted an invalid ballot. The Belenios maintainers
-have since fixed it.
+The certified library is also a test oracle for deployed systems. We
+compared it with Belenios's audit tool on the same election data and
+found a bug: the tool accepted an invalid ballot. The Belenios
+maintainers have since fixed it.
 \end{abstract}
 
 \input{sections/intro}
@@ -84,23 +85,23 @@ have since fixed it.
 \input{sections/conclusion}
 
 \section*{Ethics Considerations and Potential Harms}\label{sec:ethics}
-The Belenios experiments ran on our machines against open-source
+We ran the Belenios experiments on our machines, using open-source
 releases of \texttt{belenios-tool} and elections generated with it. They
 involved no production system and no voter data. We reported the dropped
-ballot check to the Belenios maintainers by e-mail, and they confirmed 
+ballot check to the Belenios maintainers by e-mail, and they confirmed
 and fixed it the next day.
 
 \section*{Data Availability}
-The Rocq development, the extracted code, the
-public Gentoo ballots, and the scripts behind every number are at
+The Rocq development, the extracted code, the public Gentoo ballots, and
+the scripts behind every number are at
 \url{https://anonymous.4open.science/r/SigmaProtocol-EBA5}. We will
 release them under an open-source licence.
 
 \section*{Acknowledgments}
 We have used AI-based tools for proofreading, editing, and grammar 
 enhancement. Parts of the optimisation code were written with AI
-assistance; each such part is proved equivalent to a hand-written
-reference implementation. All AI-generated or AI-assisted outputs have been 
+assistance. Each such part is proved equivalent to a
+hand-written reference implementation. All AI-generated or AI-assisted outputs have been 
 manually reviewed and verified, and we take full responsibility 
 for their accuracy, originality, and integrity.
 \bibliographystyle{IEEEtran}

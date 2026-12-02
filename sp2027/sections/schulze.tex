@@ -4,24 +4,22 @@ The scheme rests on three ideas. First, the ballot's pairwise bits are
 can be checked on its own, with no shuffle and no transitivity check
 (Section~\ref{sec:ballot}). Second, the trustees prove the winner correct
 with a \emph{closure certificate} of $O(m^3)$ $\Sigma$-proofs over the
-encrypted counts (Section~\ref{sec:tally}). It decrypts no count. The
-public learns the winner and, from the witness paths that the
-certificate shows in clear, the direction of some head-to-head defeats,
-but no margin. Third, two \emph{vector arguments} over Pedersen
+encrypted counts (Section~\ref{sec:tally}). The certificate reveals no count.
+The public learns the winner and, from the witness paths that the certificate shows in clear, who wins some head-to-head contests and how some defeat strengths compare, but no count. Third, two \emph{vector arguments} over Pedersen
 commitments replace the $m + 2m^2$ disjunctive proofs of the first
-ballot, and cut its cost from $O(m^3)$ to $O(m^2 \log m)$
+ballot. They cut its cost from $O(m^3)$ to $O(m^2 \log m)$
 exponentiations (Section~\ref{sec:batched}).
 
 \subsection{Setting and threat model}\label{sec:threat}
 An election has $m$ candidates, $N$ voters, a public bulletin board, and
-$n$ trustees who share an ElGamal key $h = g^x$ over a group $\langle
-g\rangle$ of prime order $q$. Voters cast ballots from their own devices.
-The adversary reads everything on the board. Every trustee learns $D$
-during the tally, so, following Kryvos~\cite{kryvos2022}, we state
-privacy at two levels. We claim:
+$n$ trustees. The trustees share an ElGamal key $h = g^x$ over a group $\langle
+g\rangle$ of prime order $q$. Voters cast ballots from their own devices,
+and the adversary reads everything on the board. Every trustee learns the
+count matrix $D$ during the tally, so, following Kryvos~\cite{kryvos2022},
+we state privacy at two levels. We claim:
 \begin{itemize}
-  \item \emph{Universal verifiability}: Anyone can redo every check that
-  decides the result from the board alone, even if every trustee is
+  \item \emph{Universal verifiability}: Anyone can redo, from the board
+  alone, every check that decides the result, even if every trustee is
   corrupt.
   \item \emph{Public privacy} (public tally-hiding with leakage
   $\mathcal{L}$): If all trustees are honest, the adversary learns only
@@ -30,12 +28,15 @@ privacy at two levels. We claim:
   $\Pi$ reveals who wins some head-to-head contests and how some defeat
   strengths compare, but no count (Section~\ref{sec:security}).
   \item \emph{Internal privacy} (ballot privacy relative to $D$):
-  Corrupting one trustee reveals $D$, since every trustee learns it.
-  Decrypting a ballot needs the key shares of all $n$ trustees, and an
-  honest trustee helps decrypt only the aggregate. So if at least one
-  trustee is honest, the adversary learns $D$ but nothing more about any
-  voter's ranking, if ElGamal is IND-CPA secure (DDH).
+  If at least one trustee is honest and ElGamal is IND-CPA secure (DDH),
+  the adversary learns $D$ but nothing more about any voter's ranking.
+  Corrupting one trustee reveals $D$. Decrypting a ballot, however, needs
+  the key shares of all $n$ trustees, and an honest trustee helps decrypt
+  only the aggregate.
 \end{itemize}
+Eligibility, the voters' devices, and receipt-freeness are out of
+scope: tally hiding closes the channel
+through the published result, not a receipt the voter hands over.
 
 
 
@@ -43,9 +44,9 @@ privacy at two levels. We claim:
 An election has five steps, each posted on the bulletin board.
 \begin{enumerate}
   \item \emph{Setup}: The trustees publish the election key $h = g^x$.
-  \item \emph{Voting}: Each voter's device encrypts the voter's ranking,
-  candidate by candidate and pair by pair, and attaches non-interactive
-  proofs that the ciphertexts are those of \emph{one} ranking
+  \item \emph{Voting}: Each voter's device encrypts the ranking,
+  candidate by candidate and pair by pair. It attaches non-interactive
+  proofs that the ciphertexts encrypt \emph{one} ranking
   (Sections~\ref{sec:ballot} and~\ref{sec:batched}).
   \item \emph{Verification}: Anyone checks every posted ballot with the
   public verifier. Ballots that fail are posted as rejected.
@@ -58,33 +59,33 @@ An election has five steps, each posted on the bulletin board.
   the counts inside $\mathrm{Enc}(D)$ (Section~\ref{sec:tally}). Anyone checks the certificate against the
   aggregate of step~4.
 \end{enumerate}
-No ranking and no margin ever appears on the board in clear. The witness paths are the only cleartext besides the winner.
+No ranking and no count ever appears on the board in clear. The witness paths are the only cleartext besides the winner.
 
 \subsection{Ballot encoding}\label{sec:ballot}
 The Schulze method uses the ballots only through the count matrix $D$,
-and $D$ is a sum of pairwise bits, one per ballot and pair of
-candidates. So a voter can cast a ballot as encrypted pairwise bits,
-which add up under encryption, as long as the voter proves that the bits
-come from one ranking. Our ballot does this by anchoring the bits to an
-encrypted ranking.
+and $D$ is a sum of pairwise bits, one per ballot and pair of candidates.
+A ballot can therefore be a list of encrypted pairwise bits, which add up
+under encryption, provided the voter proves that the bits come from one
+ranking. Our ballot anchors them to an encrypted ranking.
 
-We write a ranking with ties as a \rocq[\emph{position vector}]{encrypt_ballot} $s \in [0,m]^m$. The entry $s_i$ is
-the position of candidate $i$: smaller is better, equal positions are ties,
+We write a ranking with ties as a \rocq[\emph{position vector}]{encrypt_ballot} $s \in [0,m]^m$, where $s_i$ is
+the position of candidate $i$. Smaller is better, equal positions are ties,
 and $s_i = m$ means ``unranked'', as in Gentoo's ballot format. Every such
 vector is a consistent ranking (a preorder), so there is no transitivity
 condition to check. For every
-ordered pair $(i,j)$ the ballot's contribution to the count $D_{ij}$ is
+ordered pair $(i,j)$, the ballot adds to the count $D_{ij}$
 the bit
 \[
   b_{ij} = [\,s_i < s_j\,] = [\,\delta_{ij} \in \{1,\ldots,m\}\,],
   \quad \delta_{ij} = s_j - s_i,
 \]
-where $[P]$ is $1$ if $P$ holds and $0$ otherwise. The voter publishes
-two kinds of ciphertext. For every candidate, the voter publishes
+where $[P]$ is $1$ if $P$ holds and $0$ otherwise.
+
+The voter publishes two kinds of ciphertext. For every candidate, it publishes
 $\mathrm{Enc}(s_i)$ with a membership proof that $s_i \in
-\{0,\ldots,m\}$ (an $(m{+}1)$-way disjunction,
-\rocqfile[EncProof]{src/Crypto/EncProof.v} of Section~\ref{schn_proof}).
-For every ordered pair, the voter publishes $\mathrm{Enc}(b_{ij})$ with a
+\{0,\ldots,m\}$, an $(m{+}1)$-way disjunction
+(\rocqfile[EncProof]{src/Crypto/EncProof.v} of Section~\ref{schn_proof}).
+For every ordered pair, it publishes $\mathrm{Enc}(b_{ij})$ with a
 proof (\rocq{verify_pair_cell}) that the bit agrees with the positions:
 \begin{equation}\label{eq:consistency}
   \begin{aligned}
@@ -92,22 +93,22 @@ proof (\rocq{verify_pair_cell}) that the bit agrees with the positions:
     \vee\; &(b_{ij} = 0 \wedge \delta_{ij} \in \{-m,\ldots,0\}).
   \end{aligned}
 \end{equation}
-The \rocq[verifier]{verify_ballot} computes
+The anchoring is that the \rocq[verifier]{verify_ballot} computes
 $\mathrm{Enc}(\delta_{ij}) = \mathrm{Enc}(s_j)\cdot\mathrm{Enc}(s_i)^{-1}$
-itself; the voter never supplies it. This is the anchoring, and it
-matters. If the voter supplied $\mathrm{Enc}(\delta_{ij})$, they could
+itself. The voter never supplies it. If the
+voter supplied $\mathrm{Enc}(\delta_{ij})$, the voter could
 choose $\delta_{AB} = \delta_{BA} = 1$ and prove $b_{AB} = b_{BA} = 1$:
 a ballot that counts for $A$ over $B$ and for $B$ over $A$ at once.
-Because all the bits are checked against one position vector, they are
-the bits of one ranking, as \rocq{ballot_sound} states
+Because every bit is checked against one position vector, the bits are
+those of one ranking, as \rocq{ballot_sound} states
 (Section~\ref{sec:mech}).
 
 The implementation proves \eqref{eq:consistency} with two proofs per
 cell. The first shows that $\mathrm{Enc}(b_{ij})$ encrypts $0$ or $1$.
 The second is one membership proof on the combined ciphertext
 $\mathrm{Enc}(b_{ij})^{K}\cdot\mathrm{Enc}(\delta_{ij})$ with $K = 2m+1$
-(\rocq{pair_shift}, \rocq{pair_combined}), which encrypts $K b_{ij} +
-\delta_{ij}$. Multiplying the bit by $K$ moves the two cases apart: the
+(\rocq{pair_shift}, \rocq{pair_combined}). This ciphertext encrypts $K b_{ij} +
+\delta_{ij}$, and multiplying the bit by $K$ separates the two cases. The
 value lies in $\{-m,\ldots,0\}$ exactly when $b_{ij}=0$ and
 $\delta_{ij}\le 0$, and in $\{K+1,\ldots,K+m\}$ exactly when $b_{ij}=1$
 and $\delta_{ij}\ge 1$. For $m = 3$ and $K = 7$, the honest pairs $(b,
@@ -153,24 +154,23 @@ Reversing a bit fails the same way: $b_{BA} = 1$ would need $-1 \in
 
 \subsection{Batching the ballot proofs}\label{sec:batched}
 The ballot of Section~\ref{sec:ballot} is simple but slow. Almost all of
-its cost is in the $m^2$ membership proofs with $2m+1$ branches each:
+its cost lies in the $m^2$ membership proofs with $2m+1$ branches each:
 about $2m^3$ disjunction branches, each a few exponentiations
 (Section~\ref{sec:eval:ballot}). The disjunctions are needed because a
 $\Sigma$-protocol proves one statement about one ciphertext at a time.
 This section gives a second, \emph{batched} ballot that proves a few
-statements about whole vectors at once. It has the same ciphertexts
-$\mathrm{Enc}(b_{ij})$ and the same aggregation, so the tally of
-Section~\ref{sec:tally} does not change. Only the proofs change: two
-arguments replace the $m + 2m^2$ disjunctions. We first rewrite ballot
-validity as a few equations about vectors, then give three tools that
-prove such equations, and then build the ballot from them
-(Figure~\ref{fig:batched}).
+statements about whole vectors at once. Only the proofs change: two
+arguments replace the $m + 2m^2$ disjunctions. The ciphertexts
+$\mathrm{Enc}(b_{ij})$ and the aggregation stay the same, so the tally of
+Section~\ref{sec:tally} does not change. Below, we rewrite ballot
+validity as vector equations, give three tools that prove them, and
+build the ballot from these tools (Figure~\ref{fig:batched}).
 
 \textbf{Validity as vector equations.} Write the $m \times m$ cells of a
 ballot as vectors of length $m^2$, and recall $\delta_{ij} = s_j - s_i$.
 A ballot is valid when $b_{ij} = 1$ for $\delta_{ij} \ge 1$ and $b_{ij} =
-0$ for $\delta_{ij} \le 0$. The batched ballot checks this with two
-helper vectors. The first is $p_{ij} = b_{ij}\,\delta_{ij}$, which equals
+0$ for $\delta_{ij} \le 0$. Two helper vectors express this. The first
+is $p_{ij} = b_{ij}\,\delta_{ij}$, which equals
 $\delta_{ij}$ when $b_{ij} = 1$ and $0$ when $b_{ij} = 0$. The second is
 \[
   v_{ij} = -\delta_{ij} + 2p_{ij} - b_{ij},
@@ -181,54 +181,55 @@ $v_{ij} \ge 0$. For an honest voter $|\delta_{ij}| \le m$, so $0 \le
 v_{ij} \le m < 2^L$ with $L = \lceil \log_2(m+1) \rceil$. The voter shows
 $v_{ij} \ge 0$ by writing it in binary with $L$ bits, $v = \sum_{k<L} 2^k
 X^{(k)}$, where the bit vector $X^{(k)} \in \{0,1\}^{m^2}$ holds bit $k$
-of every cell. A negative number has no such binary form. (The proof
-works with these integers in the field $\mathbb{Z}_q$. Small integers
-must not wrap around modulo $q$, which is why the soundness theorem
-below asks for a large characteristic.) So, once the committed bits $b$ are
-tied to the ciphertexts (tool 3 below), a ballot is valid exactly when
-four conditions hold:
+of every cell. A negative number has no such binary form.
+
+The proof works with these integers in the field $\mathbb{Z}_q$, where small
+integers must not wrap around modulo $q$, so the soundness theorem
+below asks for a large characteristic. Once tool 3 below ties the
+committed bits $b$ to the ciphertexts, a ballot is therefore valid
+exactly when four conditions hold:
 \begin{enumerate}
   \item[(V1)] $\delta = Ms$, where $M$ is the $m^2 \times m$ matrix whose
-  row $(i, j)$ is $e_j - e_i$ (a \emph{linear} condition);
+  row $(i, j)$ is $e_j - e_i$ (a \emph{linear} condition),
   \item[(V2)] $p = b \circ \delta$, the entry-wise product (a
-  \emph{Hadamard product});
-  \item[(V3)] $v = \sum_{k<L} 2^k X^{(k)}$ (\emph{linear});
+  \emph{Hadamard product}),
+  \item[(V3)] $v = \sum_{k<L} 2^k X^{(k)}$ (\emph{linear}), and
   \item[(V4)] $b$ and every $X^{(k)}$ are bit vectors (\emph{bit-ness}).
 \end{enumerate}
 The three tools below prove exactly these three kinds of condition.
-Appendix~\ref{app:batched} works the conditions out on the ballot of
+Appendix~\ref{app:batched} works through the conditions for the ballot of
 Table~\ref{tab:example-ballot}.
 
-\textbf{Tool 1: Pedersen vector commitments.} A commitment is like a
-sealed envelope: it fixes a value now and reveals nothing until it is
-opened. A Pedersen vector commitment seals a whole vector $v \in
-\mathbb{Z}_q^n$ in one group element. Its key is a list of generators
+\textbf{Tool 1: Pedersen vector commitments.} A Pedersen vector
+commitment commits to a whole vector $v \in
+\mathbb{Z}_q^n$ with one group element. Its key is a list of generators
 $h_1, g_1, \ldots, g_n$ whose discrete logarithms relative to each other
-nobody knows. We derive them by hashing fixed labels into the group, so
-there is no trusted setup: in the random-oracle model, a relation between
-them gives a discrete logarithm. For a random $\rho$ the commitment is
-\rocq[$\mathrm{com}(v; \rho)$]{com} $= h_1^{\rho} \prod_j g_j^{v_j}$. It has three properties. It is \emph{hiding}: for a random $\rho$ the
+nobody knows. We derive the generators by hashing fixed labels into the
+group, so there is no trusted setup: in the random-oracle model, a relation
+between them gives a discrete logarithm. For a random $\rho$ the commitment is
+\rocq[$\mathrm{com}(v; \rho)$]{com} $= h_1^{\rho} \prod_j g_j^{v_j}$, which has three properties. It is \emph{hiding}: for a random $\rho$ the
 commitment is a uniformly random group element, whatever $v$ is. It is
 \emph{binding}: opening one commitment to two different vectors would
 give a discrete-logarithm relation between the generators, which we
 assume nobody can find. It is \emph{homomorphic}:
 $\mathrm{com}(v; \rho)\,\mathrm{com}(v'; \rho') = \mathrm{com}(v + v';
 \rho + \rho')$ and $\mathrm{com}(v; \rho)^a = \mathrm{com}(a v; a\rho)$.
-So the verifier can compute, from posted commitments alone, a commitment
-to any public linear combination of the committed vectors. For instance,
-$\mathrm{com}(v; \rho) \cdot \mathrm{com}(-\mathbf{1}; 0)$ commits to $v
+From posted commitments alone, the verifier can therefore compute a
+commitment to any public linear combination of the committed vectors.
+For instance, $\mathrm{com}(v; \rho) \cdot \mathrm{com}(-\mathbf{1}; 0)$ commits to $v
 - \mathbf{1}$.
 
 The homomorphism also makes (V1) free. With the derived key
 \rocq[$g'_i$]{gd} $= \prod_k g_k^{M_{ki}}$, a commitment to $s$ under
 $(h_1, \mathbf{g}')$ is the same group element as a commitment to $Ms$
-under $(h_1, \mathbf{g})$, with the same randomness (\rocq{com_gd}). So
-the voter commits to the positions $s$ under the derived key, and the
-verifier reads the result as $C_\delta$, a commitment to $\delta = Ms$.
-No proof of (V1) is needed. For example, with $m = 3$, candidate $A$ has
+under $(h_1, \mathbf{g})$, with the same randomness (\rocq{com_gd}). The
+voter therefore commits to the positions $s$ under the derived key, and
+the verifier reads the result as $C_\delta$, a commitment to $\delta = Ms$.
+No proof of (V1) is needed. For example, let $m = 3$ and write
+$g_{ij}$ for the generator of cell $(i, j)$. Candidate $A$ has
 $-1$ in the rows $(A, B)$ and $(A, C)$ of $M$ and $+1$ in the rows $(B,
-A)$ and $(C, A)$, so $g'_A = g_{BA}\, g_{CA} / (g_{AB}\, g_{AC})$, where
-$g_{ij}$ is the generator of cell $(i, j)$. Expanding $\prod_i
+A)$ and $(C, A)$, so $g'_A = g_{BA}\, g_{CA} / (g_{AB}\, g_{AC})$.
+Expanding $\prod_i
 {g'_i}^{s_i}$ gives $\prod_{ij} g_{ij}^{s_j - s_i}$, which is exactly the
 commitment to $\delta$.
 
@@ -256,49 +257,46 @@ and $(p, -\mathbf{1})$: the error in coordinate $j$ is $b_j \delta_j -
 p_j$, which is zero exactly when $p = b \circ \delta$. For bit-ness of a
 vector $X$, take the row $(X, X - \mathbf{1})$: the error is $X_j (X_j -
 1)$, which is zero exactly when $X_j \in \{0, 1\}$. The ballot has $L +
-2$ such relations (one product, and bit-ness of $b$ and of the $L$
-vectors $X^{(k)}$), and a single argument carries all of them. The
-verifier picks a second challenge $z$, and each relation is weighted by
-a different power of $z$. The weighted sum is a polynomial in $z$ whose
-coefficients are the individual relations, so it vanishes at $L + 2$
-distinct values of $z$ only if every relation holds. The verifier applies
-the weights to the commitments itself, $C \mapsto C^{z^t}$, by the
-homomorphism.
+2$ such relations: one product, and bit-ness of $b$ and of the $L$
+vectors $X^{(k)}$. A single argument carries all of them. The
+verifier picks a second challenge $z$ and weights each relation by a
+different power of $z$. It applies the weights to the commitments itself,
+$C \mapsto C^{z^t}$, by the homomorphism. The weighted sum is a
+polynomial in $z$ whose coefficients are the individual relations, so it
+vanishes at $L + 2$ distinct values of $z$ only if every relation holds.
 
 \textbf{Tool 3: linking the commitment to the ciphertexts.} The bits $b$
 now appear twice: in the ElGamal ciphertexts $c_{ij} =
 \mathrm{Enc}(b_{ij})$, which are aggregated, and in the commitment $C_b$,
-which tools 1 and 2 talk about. The voter must show that both hold the
-same bits. Otherwise a voter could prove a valid $b$ in $C_b$ and encrypt
-a different one. Proving each of the $m^2$ cells separately would bring
-back the cost we are removing. Instead, the verifier picks random
-coefficients $\beta \in \mathbb{Z}_q^{m^2}$ after the ballot is fixed,
+which tools 1 and 2 talk about. The voter must show that both hold the same bits. Otherwise, the voter could prove a valid $b$ in $C_b$ and
+encrypt a different one. Proving each of the $m^2$ cells separately would
+bring back the cost we are removing. Instead, after the ballot is fixed,
+the verifier picks random coefficients $\beta \in \mathbb{Z}_q^{m^2}$,
 and everyone computes one combined ciphertext
 \[
   C_\beta = \textstyle\prod_{ij} c_{ij}^{\beta_{ij}},
 \]
-which, because ElGamal is homomorphic, encrypts $\langle \beta,
+which, by the ElGamal homomorphism, encrypts $\langle \beta,
 b^{\mathrm{true}} \rangle$ for the true plaintexts $b^{\mathrm{true}}$.
 The voter proves that $C_\beta$ encrypts $\langle \beta, b \rangle$ for
 the committed $b$. If $b$ and $b^{\mathrm{true}}$ differ in some
 coordinate, the two weighted sums agree for only a $1/q$ fraction of the
-$\beta$, so one check catches the mismatch except with probability
+$\beta$. One check therefore catches the mismatch except with probability
 $1/q$. For example, suppose a voter encrypts the bits $(1, 0)$ in two
 cells but commits to $(0, 0)$. Then $C_\beta$ encrypts $\beta_1 \cdot 1 +
 \beta_2 \cdot 0 = \beta_1$, while the committed side gives $0$, and the
 two agree only if $\beta_1 = 0$: one choice out of $q$. This is the batch-verification idea of Bellare, Garay, and
 Rabin~\cite{bgr98}, which the shuffle argument of Bayer and
-Groth~\cite{10.1007/978-3-642-29011-4_17} also uses; here it feeds
-$\Sigma$-protocol vector arguments. It is the only place where the
-batched ballot's soundness is probabilistic rather than exact.
+Groth~\cite{10.1007/978-3-642-29011-4_17} also uses. Here it feeds
+$\Sigma$-protocol vector arguments.
 
 \textbf{The ballot.} The voter publishes the ciphertexts $c_{ij} =
 \mathrm{Enc}(b_{ij})$ and $L + 3$ Pedersen vector commitments over one
 key $h_1, \mathbf{g}$ of $m^2$ generators: $C_\delta =
 \mathrm{com}_{\mathbf{g}'}(s; \rho_\delta)$ under the derived key, and
 $C_b$, $C_p$, and $C_{X^{(k)}}$ for $k < L$ (Figure~\ref{fig:batched}).
-The positions are committed, not encrypted, so the verifier no longer
-derives $\mathrm{Enc}(\delta_{ij})$, and the ballot has $m^2$
+Because the positions are committed rather than encrypted, the verifier
+no longer derives $\mathrm{Enc}(\delta_{ij})$, and the ballot has $m^2$
 ciphertexts instead of $m + m^2$. For (V3), the verifier forms
 (\rocq{C0})
 \[
@@ -307,86 +305,83 @@ ciphertexts instead of $m + m^2$. For (V3), the verifier forms
 which by the homomorphism commits to $\delta + b - 2p + \sum_k 2^k
 X^{(k)}$. Since $v = -\delta + 2p - b$, this vector is zero exactly when
 $v = \sum_k 2^k X^{(k)}$. A commitment to the zero vector is just
-$h_1^{\rho^*}$, so the voter proves (V3) by opening $C_0$ as
+$h_1^{\rho^*}$. The voter therefore proves (V3) by opening $C_0$ as
 $h_1^{\rho^*}$ with $\rho^* = \rho_\delta + \rho_b - 2\rho_p + \sum_k
 2^k \rho_{X^{(k)}}$. Two arguments remain.
 \begin{enumerate}
   \item[(a)] \emph{Linear relations.} One $\Sigma$-protocol for the
   preimage of a linear map \rocq[$\varphi$]{phi3} $: \mathbb{Z}_q^W \to G^5$, $W = m +
-  m^2 + 4$, applied to the witness $w = (s, b, \rho_\delta, \rho_b, R,
-  \rho^*)$. Its five rows say that $C_\delta$ opens to $s$ under
-  $\mathbf{g}'$, that $C_b$ opens to $b$, that the ciphertext
-  combination $C_\beta$ of tool 3 is the
-  encryption of $\langle \beta, b \rangle$ with randomness $R$ (two rows,
-  $g^R$ and $g^{\langle\beta,b\rangle} h^R$), and that $C_0 =
-  h_1^{\rho^*}$. The response is one field element per witness
-  coordinate.
+  m^2 + 4$, with the witness $w = (s, b, \rho_\delta, \rho_b, R,
+  \rho^*)$. Row one states that $C_\delta$ opens to $s$ under
+  $\mathbf{g}'$, and row two that $C_b$ opens to $b$. Rows three and
+  four, $g^R$ and $g^{\langle\beta,b\rangle} h^R$, state that $C_\beta$
+  (tool 3) encrypts $\langle \beta, b \rangle$ with randomness $R$. Row
+  five states that $C_0 = h_1^{\rho^*}$.
   \item[(b)] \emph{One zero argument} with $L + 3$ rows weighted by the
   verifier's $z$: $z\,b$ against $\delta$, $z\,p$ against $-\mathbf{1}$,
   $z^{2+k} X^{(k)}$ against $X^{(k)} - \mathbf{1}$ for $k < L$, and
-  $z^{2+L}\, b$ against $b - \mathbf{1}$, all commitments derived from the
-  posted ones by the homomorphism. Its claim, $z\,(b \star_y \delta - p
+  $z^{2+L}\, b$ against $b - \mathbf{1}$. Its claim is $z\,(b \star_y \delta - p
   \star_y \mathbf{1}) + \sum_k z^{2+k}\, X^{(k)} \star_y (X^{(k)} -
-  \mathbf{1}) + z^{2+L}\, b \star_y (b - \mathbf{1}) = 0$, forces $p = b
-  \circ \delta$ and the bit-ness of every $X^{(k)}$ and of $b$ once it
-  holds at $L + 2$ values of $z$ and $m^2$ values of $y$.
+  \mathbf{1}) + z^{2+L}\, b \star_y (b - \mathbf{1}) = 0$. Once the
+  claim holds at $L + 2$ values of $z$ and $m^2$ values of $y$, it forces
+  $p = b
+  \circ \delta$ and the bit-ness of every $X^{(k)}$ and of $b$.
 \end{enumerate}
 Every condition is now checked: (V1) by the derived key, (V3) by the
 last row of (a), (V2) and (V4) by (b), and the link between $C_b$ and
 the ciphertexts by rows three and four of (a). Rows one and two of (a)
 show that the voter knows the openings of $C_\delta$ and $C_b$, so (a)
-and (b) speak about the same vectors. The zero argument is Bayer and
-Groth's (the sub-argument of the Hadamard argument of their shuffle),
+and (b) speak about the same vectors. The zero argument is the
+sub-argument of the Hadamard argument in Bayer and Groth's shuffle,
 with the bilinear map $\star_y$ of the Swiss Post specification. The
-library has its \rocq[completeness]{zero_completeness}, its
+library proves its \rocq[completeness]{zero_completeness}, its
 \rocq[$(2r{+}1)$-special soundness]{zero_soundness} for $r$ rows, and its \rocq[perfect
 honest-verifier zero-knowledge]{zero_shvzk} (Section~\ref{schn_proof}).
 
-\textbf{The protocol, move by move} (Figure~\ref{fig:batched}). The
-voter sends the ballot, the verifier answers with $\beta$, $y$, and
-$z$, the voter sends the announcements of (a) and (b), the verifier
-sends $c$ and $x$, and the voter sends the responses. The verifier
+\textbf{The protocol, move by move} (Figure~\ref{fig:batched}). The voter sends the ballot, and the verifier answers with $\beta$,
+$y$, and $z$. The voter sends the announcements of (a) and (b), and the
+verifier sends $c$ and $x$. Finally, the voter sends the responses. The verifier
 computes $C_\beta$, $C_0$, and the weighted row commitments itself.
 
 \begin{figure}[t]
   \centering\footnotesize
   \fbox{\begin{minipage}{0.96\columnwidth}
   \textbf{Public:} $g, h$ (election key), $h_1, \mathbf{g} \in G^{m^2}$
-  (commitment key), $m$, $L$; derived $g'_i = \prod_k g_k^{M_{ki}}$.\\
-  \textbf{Voter's witness:} positions $s \in \mathbb{N}^m$; derived
+  (commitment key), $m$, $L$, and the derived $g'_i = \prod_k g_k^{M_{ki}}$.\\
+  \textbf{Voter's witness:} positions $s \in \mathbb{N}^m$ and the derived
   $\delta = Ms$, $b = [\delta > 0]$, $p = b \circ \delta$, $X^{(k)}$ the bits of
-  $v = -\delta + 2p - b$; randomness $r \in \mathbb{Z}_q^{m^2}$ for the
+  $v = -\delta + 2p - b$. Randomness $r \in \mathbb{Z}_q^{m^2}$ for the
   ciphertexts, $\rho_\delta, \rho_b, \rho_p, \rho_{X^{(k)}}$ for the
   commitments.\\[2pt]
-  \textbf{Message 1 (the ballot):} $c_{ij} = \mathrm{Enc}(b_{ij}; r_{ij})$;
+  \textbf{Message 1 (the ballot):} $c_{ij} = \mathrm{Enc}(b_{ij}; r_{ij})$, and
   $C_\delta = \mathrm{com}_{\mathbf{g}'}(s; \rho_\delta)$, $C_b$, $C_p$,
   $C_{X^{(k)}}$ ($k < L$) over $\mathbf{g}$.\\
-  \textbf{Challenge 1:} $\beta \in \mathbb{Z}_q^{m^2}$; $y, z \in \mathbb{Z}_q$.\\
+  \textbf{Challenge 1:} $\beta \in \mathbb{Z}_q^{m^2}$ and $y, z \in \mathbb{Z}_q$.\\
   \textbf{Message 2 (announcements):} $A = \varphi_{\beta}(a)$ for
-  random $a \in \mathbb{Z}_q^W$; the announcement of the zero argument
+  random $a \in \mathbb{Z}_q^W$, and the announcement of the zero argument
   for $y, z$.\\
   \textbf{Challenge 2:} $c$ (linear proof), $x$ (zero argument).\\
-  \textbf{Message 3 (responses):} $u = a + c\,w \in \mathbb{Z}_q^W$; the
+  \textbf{Message 3 (responses):} $u = a + c\,w \in \mathbb{Z}_q^W$ and the
   response of the zero argument.\\[2pt]
-  \textbf{Verifier:} $|c| = m^2$; $C_\beta = \prod c_{ij}^{\beta_{ij}}$ and
-  $C_0 = C_\delta C_b C_p^{-2} \prod_k C_{X^{(k)}}^{2^k}$;
+  \textbf{Verifier:} checks $|c| = m^2$, computes $C_\beta = \prod c_{ij}^{\beta_{ij}}$ and
+  $C_0 = C_\delta C_b C_p^{-2} \prod_k C_{X^{(k)}}^{2^k}$, and checks
   $\varphi_{\beta}(u) = A + c\cdot T$ where $T = (C_\delta, C_b, C_\beta,
   C_0)$, i.e.\ the five group equations
   $\mathrm{com}_{\mathbf{g}'}(u_s; u_{\rho_\delta}) = A_1 C_\delta^{c}$,
   $\mathrm{com}(u_b; u_{\rho_b}) = A_2 C_b^{c}$,
   $g^{u_R} = A_3\, C_{\beta,1}^{c}$,
   $g^{\langle\beta, u_b\rangle} h^{u_R} = A_4\, C_{\beta,2}^{c}$,
-  $h_1^{u_{\rho^*}} = A_5\, C_0^{c}$; the zero argument at $(y, x)$ on the
+  $h_1^{u_{\rho^*}} = A_5\, C_0^{c}$, and the zero argument at $(y, x)$ on the
   rows $(C_b^{z}, C_p^{z}, C_{X^{(k)}}^{z^{2+k}}, C_b^{z^{2+L}})$ against
   $(C_\delta,\ \mathrm{com}(-\mathbf{1}; 0),\ C_{X^{(k)}}
   \mathrm{com}(-\mathbf{1}; 0),\ C_b\, \mathrm{com}(-\mathbf{1}; 0))$.\\[2pt]
   \textbf{Fiat--Shamir:} $\beta, y, z$ are hashes of the ciphertexts and
-  commitments (tagged, one query per coordinate of $\beta$); $c$ and $x$
+  commitments (tagged, one query per coordinate of $\beta$). The challenges $c$ and $x$
   are hashes of the same and of the respective announcement. The honest
   voter computes the ballot in three passes (\rocq{nizk_encrypt_ballot3}).
   \end{minipage}}
   \caption{The batched ballot (\rocq{ballot3}, verifier \rocq{verify_ballot3}). $\mathrm{com}(v; \rho) = h_1^{\rho}
-  \prod_j g_j^{v_j}$; $u_s, u_b, \ldots$ are the slices of $u$
+  \prod_j g_j^{v_j}$, and $u_s, u_b, \ldots$ are the slices of $u$
   matching the witness layout.}
   \label{fig:batched}
 \end{figure}
@@ -406,22 +401,23 @@ the bijection $a \mapsto u$ on the randomness (\rocq{lin_shvzk}, in the
 permutation form of Section~\ref{schn_proof}). We state the protocol for
 any $V$ because $V$ may be a power or a product of groups. Here $V =
 G^5$, built with the library's \rocq[power vector spaces]{vec_vspace}.
-So the two commitment openings, the ciphertext link, and the opening of
-$C_0$ form one proof with one challenge and a response of $W$ field
+The two commitment openings, the ciphertext link, and the opening of
+$C_0$ thus form one proof with one challenge and a response of $W$ field
 elements, instead of five proofs tied together by hand.
 
 \textbf{Soundness.} The soundness theorem says that a cheating voter
 cannot get an invalid ballot accepted. Like the library's shuffle
 theorems, it is stated for a voter who answers every challenge the
-extractor asks for (the \emph{perfect-adversary} form). 
+extractor asks for (the \emph{perfect-adversary} form).
 \begin{quote}
   \emph{Theorem (\rocq{ballot3_sound}).} Let $h = g^x$, $L \ge 1$, and
-  let the field have characteristic above $3 \cdot 2^L + 2$. Suppose a
-  ballot is accepted (a) on a base vector $\beta$ with
-  two challenges $c \ne c'$ on the same announcement, and, for every
-  coordinate $k$, on a vector that differs from $\beta$ in coordinate $k$
-  only, again with two challenges; and (b) on $m^2$ distinct non-zero
-  values of $y$ and, for each, $L + 2$ distinct non-zero values of $z$,
+  let the field have characteristic above $3 \cdot 2^L + 2$. Suppose (a) that a
+  ballot is accepted on a base vector $\beta$ with two challenges $c \ne
+  c'$ on the same announcement, and, for every coordinate $k$, on a
+  vector that differs from $\beta$ in coordinate $k$ only, with the same
+  $c$ and $c'$. Suppose also (b) that it is accepted at every pair $(y,
+  z)$ of a
+  grid of $m^2$ distinct non-zero $y$ and $L + 2$ distinct non-zero $z$,
   with $2(L+3)+1$ challenges $x$ each on one announcement. Then either
   the binding of $(h_1, \mathbf{g})$ is broken, or there is a position
   vector $\mathit{pos} \in [0, 2^{L+1}]^m$ such that every ciphertext
@@ -434,25 +430,25 @@ bits of a real ranking. The recovered positions $\mathit{pos}$ may differ
 from the voter's own $s$ by a shift, but they give the same order and so
 the same bits.
 
-Each group of challenges feeds one of the library's extractors, and the
-proof runs them in sequence (Appendix~\ref{app:batched}). The two
-challenges $c \ne c'$ give the witness of the linear proof (a), which
-opens the commitments and links $C_\beta$ to the committed $b$. Changing
-one coordinate of $\beta$ at a time isolates one cell: dividing two links
-that differ only in coordinate $k$, and taking a root in the group,
-gives $\mathrm{Dec}(c_k) = g^{b_k}$. The $2(L+3)+1$ values of $x$ are
-what the $(2r{+}1)$-special soundness of the zero argument needs for its
-$r = L + 3$ rows. The $L + 2$ values of $z$ separate the $L + 2$ weighted
+The proof feeds each group of challenges to one of the library's
+extractors and runs the extractors in sequence (Appendix~\ref{app:batched}).
+The two challenges $c \ne c'$ give the witness of the linear proof (a),
+which opens the commitments and links $C_\beta$ to the committed $b$.
+Changing one coordinate of $\beta$ at a time isolates one cell: dividing
+two links that differ only in coordinate $k$ and taking a root in the
+group gives $\mathrm{Dec}(c_k) = g^{b_k}$. The zero argument's
+$(2r{+}1)$-special soundness for its $r = L + 3$ rows needs the
+$2(L+3)+1$ values of $x$. The $L + 2$ values of $z$ separate the $L + 2$ weighted
 relations, and the $m^2$ values of $y$ separate the $m^2$ coordinates of
-each, as in tool 2. This gives $p = b \circ \delta$ and shows that $b$
-and every $X^{(k)}$ are bit vectors, and \rocq{decode_positions} then
-reads off the positions. In all, the theorem uses $O(m^2 \log^2 m)$
+each, as in tool 2. Together these give $p = b \circ \delta$ and show
+that $b$ and every $X^{(k)}$ are bit vectors, and \rocq{decode_positions}
+then reads off the positions. In all, the theorem uses $O(m^2 \log^2 m)$
 transcripts. Because the proof takes roots
 instead of comparing exponents, the batched ballot needs no assumption
 on the order of $g$, while the first ballot needs \rocq{exp_injective}.
 
-\textbf{Zero-knowledge.} The batched ballot is also perfectly
-zero-knowledge: its commitments and proofs can be simulated without the
+\textbf{Zero-knowledge.} The batched ballot is also perfectly special
+honest-verifier zero-knowledge: its commitments and proofs can be simulated without the
 ranking.
 \begin{quote}
   \emph{Theorem (\rocq{ballot3_zk}).} For positions in $[0,m]$ and
@@ -468,16 +464,16 @@ ranking.
 The proof combines three bijections on the randomness
 (Appendix~\ref{app:batched}). Like the library's Bayer--Groth proofs,
 it writes each commitment generator as a power of $h_1$, $g_j =
-h_1^{e_j}$. Such exponents exist for every key in the subgroup; the
-proof uses them only to exhibit the bijection, and the simulator never
-needs them. So the proofs and the commitments reveal nothing about the
-ranking beyond what the $m^2$ ciphertexts reveal, and the
+h_1^{e_j}$. Such exponents exist for every key in the subgroup. The proof
+uses them only to exhibit the bijection, and the simulator never needs
+them. The proofs and the commitments therefore reveal nothing
+about the ranking beyond what the $m^2$ ciphertexts reveal, and the
 privacy argument of Section~\ref{sec:security} applies unchanged.
 
 
 \subsection{Aggregation}\label{sec:aggregation}
-To aggregate, anyone multiplies the accepted ballots' bit ciphertexts,
-cell by cell: $\mathrm{Enc}(D_{ij}) = \prod_{\text{ballots}}
+Aggregation multiplies the accepted ballots' bit ciphertexts cell by
+cell: $\mathrm{Enc}(D_{ij}) = \prod_{\text{ballots}}
 \mathrm{Enc}(b_{ij})$. Multiplying ElGamal ciphertexts adds their
 plaintexts, so the product encrypts $D_{ij}$, the number of voters who
 rank $i$ strictly above $j$. Aggregation needs no key, so anyone can
@@ -486,40 +482,36 @@ recompute it from the board (\rocq{aggregate_margins},
 board.
 
 \subsection{Tally}\label{sec:tally}
-Let $N$ be the number of accepted ballots, so every count $D_{ij}$ lies
-in $[0, N]$. The trustees decrypt $D$ among themselves and compute the
-Schulze winner in private, but they do not publish $D$. Instead they
-publish the winner and a \rocq[\emph{certificate}]{tally_proof}: a proof,
-checkable by anyone against the encrypted aggregate, that the winner is
+The trustees decrypt $D$ among themselves and compute the Schulze winner
+in private, but they do not publish $D$. Instead they publish the winner
+and a \rocq[\emph{certificate}]{tally_proof}: a proof that the winner is
 what the Schulze method gives on the counts inside $\mathrm{Enc}(D)$. The
-certificate follows the method step by step: from counts to defeats,
-from defeats to strongest paths, and from strongest paths to the winner.
-For each step the trustees publish the new values in encrypted form and
-prove that they are related to the previous values as the method
-requires. Table~\ref{tab:example-cert} shows every part on the running
-example.
+certificate follows the method step by step, from counts to defeats to
+strongest paths to the winner. At each step the trustees publish the new
+values encrypted and prove that they relate to the previous ones as the
+method requires. Table~\ref{tab:example-cert} shows every part on the running example.
 
-\textbf{One tool: comparing encrypted numbers.} Every relation in the
-Schulze method compares two integers in $[0, N]$, and the certificate
-compares them without revealing them. Dividing two ciphertexts subtracts
-their plaintexts: $\mathrm{Enc}(u) / \mathrm{Enc}(u')$ encrypts $u - u'$.
-Since $u$ and $u'$ lie in $[0, N]$, $u \ge u'$ holds exactly when $u - u'
-\in \{0, \ldots, N\}$, and a membership proof
-(\rocqfile[EncProof]{src/Crypto/EncProof.v}, the same as in the ballot)
-shows this. We call it a \emph{range proof} (\rocq{verify_range}). For
-example, with $N = 5$, $\mathrm{Enc}(D_{AB}) / \mathrm{Enc}(D_{BA})$
-encrypts $3 - 2 = 1$, so a range proof on it shows $D_{AB} \ge D_{BA}$
-without revealing $3$, $2$, or $1$. The certificate needs no other
-primitive. A membership proof needs the randomness of its ciphertext as
-part of the witness, which matters for part (i).
+\textbf{One tool: comparing encrypted numbers.} Let $N$ be the number of
+accepted ballots, so every count $D_{ij}$ lies in $[0, N]$. Every
+relation in the Schulze method compares two integers in $[0, N]$, and a
+single primitive compares them without revealing them. Dividing two
+ciphertexts subtracts their plaintexts: $\mathrm{Enc}(u) / \mathrm{Enc}(u')$ encrypts $u - u'$. Since $u$ and
+$u'$ lie in $[0, N]$, $u \ge u'$ holds exactly when $u - u' \in \{0,
+\ldots, N\}$. A membership proof (\rocqfile[EncProof]{src/Crypto/EncProof.v},
+the same as in the ballot) shows this. We call it a \emph{range
+proof} (\rocq{verify_range}). For example, with $N = 5$,
+$\mathrm{Enc}(D_{AB}) / \mathrm{Enc}(D_{BA})$ encrypts $3 - 2 = 1$. A
+range proof on it shows $D_{AB} \ge D_{BA}$ without revealing $3$, $2$,
+or $1$.
 
 The certificate has four parts. Each is a $\Sigma$-protocol of the
 library, and all share one Fiat--Shamir challenge
 (\rocq{nizk_generate_tally}).
 
-\textbf{(i) Re-encryption.} Each aggregate ciphertext
+\textbf{(i) Re-encryption.} The witness of a membership proof includes
+the randomness of its ciphertext. An aggregate ciphertext
 $\mathrm{Enc}(D_{ij})$ is a product of every voter's ciphertext, so its
-randomness is the sum of all the voters' randomness, which nobody knows.
+randomness is the sum of theirs, which nobody knows.
 The trustees therefore publish a fresh encryption $\mathrm{Enc}'(D_{ij})$
 with randomness they choose, and prove that it holds the same count:
 $\mathrm{Enc}'(D_{ij}) / \mathrm{Enc}(D_{ij})$ decrypts to $g^0 = 1$, by
@@ -529,49 +521,49 @@ board in clear.
 
 \textbf{(ii) Defeats.} The defeat strength is $d_{ij} = D_{ij}$ if
 $D_{ij} > D_{ji}$, and $0$ otherwise. The trustees publish
-$\mathrm{Enc}(d_{ij})$ with a range proof $d_{ij} \in \{0, \ldots, N\}$
-and a \emph{defeat disjunction} stating that one of two cases holds:
+$\mathrm{Enc}(d_{ij})$ with a range proof $d_{ij} \in \{0,
+\ldots, N\}$ and a \emph{defeat disjunction} stating that one of two
+cases holds:
 \[
   (d_{ij} = 0 \wedge D_{ij} - D_{ji} \le 0)
   \;\vee\;
   (d_{ij} = D_{ij} \wedge D_{ij} - D_{ji} \ge 1).
 \]
 Each case is one membership proof on a combination of ciphertexts, built
-with the same shift as \eqref{eq:consistency}, here $K = 2N + 1$: the
+with the same shift as \eqref{eq:consistency}, here $K = 2N + 1$. The
 first case says that $K d_{ij} + (D_{ij} - D_{ji}) \in \{-N, \ldots,
 0\}$, and the second that $K (d_{ij} - D_{ij}) + (D_{ij} - D_{ji}) \in
 \{1, \ldots, N\}$ (\rocq{defeat_statements}, \rocq{tally_shift}). The
-disjunction has $2N + 1$ branches. Because it is a disjunction, the proof
-does not say which case holds, and so does not say who wins the
-head-to-head contest. In the running example, $(A, B)$ is in the second
-case ($D_{AB} - D_{BA} = 1$ and $d_{AB} = 3$), and $(B, C)$ is in the
-first ($D_{BC} - D_{CB} = 0$ and $d_{BC} = 0$).
+disjunction has $2N + 1$ branches. It does not say which case holds, so it does not reveal who
+wins the head-to-head contest. In the running example,
+$(A, B)$ is in the second case
+($D_{AB} - D_{BA} = 1$ and $d_{AB} = 3$), and $(B, C)$ is in the first
+($D_{BC} - D_{CB} = 0$ and $d_{BC} = 0$).
 
 \textbf{(iii) Strongest paths.} The trustees publish
 $\mathrm{Enc}(p_{ij})$ for the strongest-path matrix and prove that it is
-the min-max closure of $d$ (Section~\ref{sec:bg:schulze}). They must show
-that no $p_{ij}$ is too small and that none is too large.
+the min-max closure of $d$ (Section~\ref{sec:bg:schulze}). They show that
+no $p_{ij}$ is too small and none too large.
 
-\emph{Not too small.} A single defeat is a path, so $p_{ij} \ge d_{ij}$:
-a range proof on $p_{ij} - d_{ij}$. A path from $i$ to $k$ followed by a
-path from $k$ to $j$ is a path from $i$ to $j$ as strong as the weaker of
-the two, so $p_{ij} \ge \min(p_{ik}, p_{kj})$ for every $k$. The trustees
-prove this as ``$p_{ij} \ge p_{ik}$ or $p_{ij} \ge p_{kj}$'', a
-disjunction of two range proofs with $2N + 2$ branches
-(\rocq{upper_statements}). There is one such \emph{closure disjunction}
-for every triple $(i, j, k)$, so $m^3$ in all.
+\emph{Not too small.} A single defeat is a path, so $p_{ij} \ge d_{ij}$, and a range proof on $p_{ij} - d_{ij}$ shows this. Joining a path from $i$ to
+$k$ and a path from $k$ to $j$ gives a path from $i$ to $j$ as strong as
+the weaker of the two. Hence $p_{ij} \ge \min(p_{ik}, p_{kj})$ for every
+$k$. The trustees prove this as ``$p_{ij} \ge p_{ik}$ or $p_{ij} \ge
+p_{kj}$'', a \emph{closure disjunction} of two range proofs with $2N + 2$
+branches (\rocq{upper_statements}). There is one for every triple $(i,
+j, k)$, so $m^3$ in all.
 
-\emph{Not too large.} For every pair the trustees publish a \emph{witness
-path} $i = u_0, u_1, \ldots, u_\ell = j$ in clear, with a range proof
-$d_{u_t u_{t+1}} - p_{ij} \in \{0, \ldots, N\}$ for every edge
-(\rocq{verify_path}, \rocq{verify_edges}). Every edge is at least as
-strong as $p_{ij}$, so a real path of strength at least $p_{ij}$ exists,
-and the true strongest-path value is at least $p_{ij}$. Without this
-check the trustees could publish a larger matrix, for instance every
-entry equal to $N$, and make any candidate win. The trustees find the
-paths while computing the closure (\rocq{witness_path}). When $p_{ij} =
-0$ the path is the direct edge $i \to j$, whose check $d_{ij} - 0 \ge 0$
-always holds.
+\emph{Not too large.} Without an upper bound, the trustees could publish
+a larger matrix, for instance every entry equal to $N$, and make any
+candidate win. For every pair they therefore publish a \emph{witness
+path} $i = u_0, u_1, \ldots, u_\ell = j$ in clear, with a range proof $d_{u_t
+u_{t+1}} - p_{ij} \in \{0, \ldots, N\}$ for every edge
+(\rocq{verify_path}, \rocq{verify_edges}). Every edge is then at least
+as strong as $p_{ij}$. So a real path of strength at least $p_{ij}$
+exists, and the true strongest-path value is at least $p_{ij}$. The
+trustees find the paths while computing the closure
+(\rocq{witness_path}). When $p_{ij} = 0$ the path is the direct edge $i
+\to j$, whose check $d_{ij} - 0 \ge 0$ always holds.
 
 Together, the two checks fix $p$ exactly. The closure is the smallest
 matrix that is at least $d$ and satisfies $p_{ij} \ge \min(p_{ik},
@@ -582,44 +574,44 @@ the second that $p$ is at most the closure.
   satisfy (iii) (\rocq{cert_ok}), then $p$ is the min-max closure of $d$, the closure is
   unique, and a $w$ satisfying (iv) is a Schulze winner of $d$
   (\rocq{cert_ok_is_closure}, \rocq{closure_unique},
-  \rocq{cert_winner}; the closure is the Kleene closure of the min-max
-  semiring~\cite{10.1007/978-3-319-66107-0_26}).
+  \rocq{cert_winner}). The closure is the Kleene closure of the min-max
+  semiring~\cite{10.1007/978-3-319-66107-0_26}.
 \end{quote}
-In the running example the witness for $(C, B)$ is $C \to A \to B$, whose
-edges have strength $d_{CA} = d_{AB} = 3 \ge p_{CB} = 3$, and the closure
+In the running example, the witness for $(C, B)$ is $C \to A \to B$. Its
+edges have strength $d_{CA} = d_{AB} = 3 \ge p_{CB} = 3$. The closure
 disjunction for $(C, B)$ through $k = A$ reads $p_{CB} \ge p_{CA}$ or
 $p_{CB} \ge p_{AB}$, that is, $3 \ge 3$ or $3 \ge 3$. The witness paths
 are the only part of the certificate in clear. They reveal the direction
 of some defeats, but no count (Section~\ref{sec:security}).
 
-\textbf{(iv) Winner.} For the announced winner $w$ and every other
-candidate $j$, a range proof $p_{wj} - p_{jw} \in \{0, \ldots, N\}$, that
-is, $p_{wj} \ge p_{jw}$. This is the definition of a Schulze winner
-(Section~\ref{sec:bg:schulze}). In the running example $p_{CA} - p_{AC} =
-3$ and $p_{CB} - p_{BC} = 3$. A certificate for $A$ would need $p_{AC} -
-p_{CA} = -3 \in \{0, \ldots, 5\}$, so the verifier rejects it. With
-ties, the honest trustees announce the first Schulze winner in candidate
-order (\rocq{winner_of}), but the verifier accepts any
-(Section~\ref{sec:discussion}).
+\textbf{(iv) Winner.} The trustees prove that the announced winner $w$
+meets the definition of a Schulze winner (Section~\ref{sec:bg:schulze}):
+for every other candidate $j$, a range proof shows $p_{wj} - p_{jw} \in
+\{0, \ldots, N\}$, that is, $p_{wj} \ge p_{jw}$. In the running
+example $p_{CA} - p_{AC} = 3$ and $p_{CB} - p_{BC} = 3$. A certificate
+for $A$ would need $p_{AC} - p_{CA} = -3 \in \{0, \ldots, 5\}$, so the
+verifier rejects it. With ties, the honest trustees announce the first
+Schulze winner in candidate order (\rocq{winner_of}), but the verifier
+accepts any (Section~\ref{sec:discussion}).
 
-\textbf{Checking the certificate.} The verifier recomputes the aggregate
-$\mathrm{Enc}(D)$ from the board and checks the proofs of (i)--(iv)
-against it (\rocq{verify_tally}, one check per part in
-\rocq{tally_checks}). It needs no secret. The certificate has $O(m^3)$
-proofs, mostly the $m^3$ closure disjunctions. Each range proof has $N +
-1$ branches and each closure disjunction $2N + 2$, so the certificate
-has $O(m^3 N)$ group elements (Section~\ref{sec:eval}).
+\textbf{Checking the certificate.} The verifier needs no secret. It
+recomputes the aggregate $\mathrm{Enc}(D)$ from the board and checks the
+proofs of (i)--(iv) against it (\rocq{verify_tally}, one check per part
+in \rocq{tally_checks}). The certificate has $O(m^3)$ proofs, mostly the
+$m^3$ closure disjunctions. Each range proof has $N + 1$ branches and
+each closure disjunction $2N + 2$, so the certificate has $O(m^3 N)$
+group elements (Section~\ref{sec:eval}).
 
 \textbf{Several seats.} The trustees can certify one winner per seat on
 the same encrypted counts (Appendix~\ref{app:extensions}). We have
-implemented and measured the first seat only.
+implemented and measured only the first seat.
 
 \begin{table*}[t]
   \caption{The certificate of the running example ($N = 5$, winner $C$) 
-  with $p = 5927$, $q = 2963$, $g = 4$, and election key $h = 3210$; a ciphertext is
+  with $p = 5927$, $q = 2963$, $g = 4$, and election key $h = 3210$. A ciphertext is
   $(g^r, g^v h^r) \bmod p$. The board holds the ciphertexts (black), the
   witness paths, and the winner. The plaintexts (grey) are what the
-  ciphertexts encrypt, shown only for illustration; reading them needs the
+  ciphertexts encrypt, shown only for illustration. Reading them needs the
   trustees' key. Each cell also carries its proofs (announcement,
   challenge, response), not shown: a proof shows that a difference lies in
   $\{0,\ldots,5\}$, or for the defeat branch $d = 0$ in
@@ -646,59 +638,59 @@ implemented and measured the first seat only.
   \end{tabular}
 \end{table*}
 
-\textbf{Running example, continued:} On the running example, the board
-shows the five ballots, the nine aggregated ciphertexts, and the
-certificate, whose values Table~\ref{tab:example-cert} shows. The
-artefact's example program prints all of it. It also
-runs the certificate for $A$, which the verifier rejects. Nothing on
-the board distinguishes ballot $1$ ($A > B = C$) from ballot $5$ ($A > C >
-B$). A coercer who demanded $A > B = C$ sees two encrypted ballots with
-simulatable proofs and a certificate about the aggregate. The count
-matrix that would tell the two apart is never published.
+\textbf{Running example, continued:} The board holds the five ballots, the
+nine aggregated ciphertexts, and the certificate
+(Table~\ref{tab:example-cert}). The artefact's example program prints
+all of it, and also runs the certificate for $A$, which the verifier
+rejects. Nothing on the board distinguishes ballot $1$ ($A > B = C$) from
+ballot $5$ ($A > C > B$). A coercer who demanded $A > B = C$ sees two
+encrypted ballots with simulatable proofs and a certificate about the
+aggregate. The count matrix that would tell the two apart is never
+published.
 
 \subsection{Security argument}\label{sec:security}
 \textbf{Verifiability.} The scheme is universally verifiable: anyone can
-verify the ballots, recompute the aggregate, and verify the certificate
-using only the public data on the board. Rejected ballots are posted as
-rejected, so anyone can audit the verdict too (\rocq{count_sound},
-Section~\ref{sec:mech}).
+check the ballots, recompute the aggregate, and check the certificate
+from the board alone. Rejected ballots are posted as rejected, so anyone
+can audit that verdict too (\rocq{count_sound}, Section~\ref{sec:mech}).
 
-\textbf{Soundness.} Soundness means that an accepted result is the right
-one: no voter can get an invalid ballot accepted, and the trustees cannot
-get a certificate for a wrong winner accepted. The Rocq theorems state
-this in the rewinding form of special soundness. From two accepting runs
-of a proof that share the announcements but have different challenges,
-one can extract the hidden values, and the extracted values are correct.
-For a ballot, \rocq{ballot_sound} extracts a position vector $s$ such that
-every bit ciphertext encrypts $[s_i < s_j]$, so an accepted ballot is the
-encryption of one ranking. \rocq{ballot3_sound} gives the same conclusion
-for the batched ballot, unless the commitment key is broken
-(Section~\ref{sec:batched}). For the certificate,
-\rocq{verify_tally_sound} extracts, for counts $D \in [0, N]$, the defeats
-$d = \mathrm{defeat}(D)$, a matrix $p$ that satisfies (iii), and a winner
-that satisfies (iv). By the lemma of Section~\ref{sec:tally}, that winner
-is a Schulze winner. \rocq{schulze_end_to_end} combines the two: if every
-ballot and the certificate on their aggregate are accepted, the announced
-winner is a Schulze winner of the rankings the voters cast.
+\textbf{Soundness.} Soundness means that an accepted result is right: no
+voter can get an invalid ballot accepted, and the trustees
+cannot get a certificate for a wrong winner accepted. The Rocq theorems
+state this in the rewinding form of special soundness. From two
+accepting runs of a proof that share the announcements but have
+different challenges, one can extract the hidden values, and these are
+correct. For a ballot, \rocq{ballot_sound}
+extracts a position vector $s$ such that every bit ciphertext encrypts
+$[s_i < s_j]$, so an accepted ballot encrypts one ranking.
+For the batched ballot, \rocq{ballot3_sound} gives the same conclusion,
+unless the commitment key is broken (Section~\ref{sec:batched}). For the
+certificate, \rocq{verify_tally_sound} extracts, for counts $D \in [0,
+N]$, the defeats $d = \mathrm{defeat}(D)$, a matrix $p$ that
+satisfies (iii), and a winner that satisfies (iv). By the lemma of
+Section~\ref{sec:tally}, that winner is a Schulze winner.
+\rocq{schulze_end_to_end} combines the two: if every ballot and the
+certificate on their aggregate are accepted, the announced winner is a
+Schulze winner of the rankings the voters cast.
 \rocq{schulze_end_to_end3} does the same with batched ballots.
 
-
 \textbf{Privacy.} Privacy means that the board reveals nothing about any
-voter's ranking beyond the published result. The argument has two steps.
-First, the proofs reveal nothing. \rocq{ballot_zk}, \rocq{ballot3_zk},
-and \rocq{tally_zk} state that every ballot transcript and every
-certificate transcript has exactly the distribution produced by a
-simulator that knows neither the ranking nor the counts. The ballot
-simulator gets only the ballot's ciphertexts and the challenges. The
-certificate simulator gets the fresh ciphertexts of parts (i)--(iii), the
-challenges, and the witness paths $\Pi$. So whatever an observer learns
-from the proofs, they could have computed from the ciphertexts and $\Pi$
-alone. Second, the ciphertexts reveal nothing. Under DDH, ElGamal is
-IND-CPA secure: without the secret key, an encryption of one value cannot
-be told apart from an encryption of another. The key is shared among the
-$n$ trustees (Appendix~\ref{app:extensions}), so it stays secret as long
-as one trustee is honest. With all trustees honest, the adversary sees
-only ciphertexts and $\Pi$, so it learns only $\mathcal{L}(D)$ (public
+voter's ranking beyond the published result. The argument has two
+steps. First, the proofs reveal nothing. \rocq{ballot_zk},
+\rocq{ballot3_zk}, and \rocq{tally_zk} state that every ballot
+and certificate transcript has exactly the distribution
+produced by a simulator that knows neither the ranking nor the counts.
+The ballot simulator gets only the ballot's ciphertexts and the
+challenges. The certificate simulator gets the fresh ciphertexts of
+parts (i)--(iii), the challenges, and the witness paths $\Pi$. So
+whatever the adversary learns from the proofs, it could have computed
+from the ciphertexts and $\Pi$ alone. Second, the ciphertexts reveal
+nothing. Under DDH, ElGamal is IND-CPA secure: without the secret key,
+an encryption of one value cannot be told apart from an encryption of
+another. The key is shared among the $n$ trustees
+(Appendix~\ref{app:extensions}), so it stays secret as long as one
+trustee is honest. With all trustees honest, the adversary sees only
+ciphertexts and $\Pi$, so it learns only $\mathcal{L}(D)$ (public
 privacy). With up to $n - 1$ corrupted trustees it also learns $D$, but
 nothing more, since $\Pi$ is computed from $D$ and the ballots stay
 encrypted (internal privacy).
@@ -708,15 +700,16 @@ learns the witness paths $\Pi$, which \rocq{witness_path} computes from
 $D$ by a breadth-first search, so $\mathcal{L}(D) = (w, \Pi)$. A path
 with one edge, $i \to j$, is published exactly when $p_{ij} = d_{ij}$,
 whether that value is $0$ or not. It does not say whether $i$ defeats
-$j$, only that no chain of defeats from $i$ to $j$ is stronger than
-their direct contest. A path with two or more edges is published exactly
-when $p_{ij} > d_{ij}$, and every edge $(u, v)$ on it has $d_{uv} \ge
-p_{ij} > 0$. So it reveals that $u$ defeats $v$, that each of these
-defeats is stronger than the direct contest of $i$ and $j$, and, since
-the search returns a shortest path, that no shorter chain is as strong:
-directions and order relations, but no count. In the running example
-only $C \to A \to B$ has two edges, so the public learns that $C$ defeats
-$A$ and $A$ defeats $B$, but no count. 
+$j$, only that no chain of defeats from $i$ to $j$ is stronger
+than their direct contest. A path with two or more edges is published
+exactly when $p_{ij} > d_{ij}$, and every edge $(u, v)$ on it has
+$d_{uv} \ge p_{ij} > 0$. So it reveals that $u$ defeats $v$, and that
+each of these defeats is stronger than the direct contest of $i$ and
+$j$. Since the search returns a shortest path, the path also reveals that no
+shorter chain is as strong: directions and order relations, but no
+count. In the running example only $C \to A \to B$ has two edges,
+so the public learns that $C$ defeats $A$ and $A$ defeats $B$, but no
+count.
 
 \textbf{What the trustees are trusted for.} Every trustee learns $D$,
 but no trustee decrypts a single ballot: an honest trustee helps decrypt
@@ -726,4 +719,5 @@ can publish $D$, and the scheme then reveals what a tally that publishes
 its counts reveals (Section~\ref{sec:intro}). Internal privacy needs one
 honest trustee. Correctness needs none: trustees who announce a wrong
 winner cannot produce a certificate that the verifier accepts
-(\rocq{verify_tally_sound}).
+(\rocq{verify_tally_sound}). That theorem assumes a single key, and a
+shared key adds one lemma proved on paper (Appendix~\ref{app:extensions}).

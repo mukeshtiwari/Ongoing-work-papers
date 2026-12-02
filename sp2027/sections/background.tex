@@ -5,19 +5,22 @@ A $\Sigma$-protocol~\cite{cramer1996modular,cramer1994proofs} is a
 \rocq[three-move proof]{sigma_proto} for an NP relation $R$. A prover
 wants to convince a verifier that it knows a secret \emph{witness} $w$
 for a public statement $x$. The prover sends an announcement $a$, the
-verifier replies with a random challenge $c$, the prover sends a response
-$r$, and the verifier accepts or rejects the transcript $(a,c,r)$. The
-protocol is \rocq[\emph{complete}]{schnorr_completeness} if an honest prover is always accepted.
+verifier replies with a random challenge $c$, and the prover sends a
+response $r$. The verifier then accepts or rejects the transcript
+$(a,c,r)$. The best-known example is
+Schnorr's \rocq[proof of knowledge of a discrete logarithm]{schnorr_protocol}~\cite{schnorr1991efficient}.
+Such a protocol is \rocq[\emph{complete}]{schnorr_completeness} if an honest prover is always accepted.
 It is \rocq[\emph{special sound}]{special_soundness} if a witness can be computed from any two
-accepting transcripts $(a,c,r)$ and $(a,c',r')$ with $c \ne c'$, so a
-prover who can answer two challenges must know a witness. It is
+accepting transcripts $(a,c,r)$ and $(a,c',r')$ with $c \ne c'$. A
+prover who can answer two challenges must therefore know a witness. It is
 \rocq[\emph{special honest-verifier zero-knowledge}]{special_honest_verifier_zkp_perm} (SHVZK) if, for every
 challenge $c$, a simulator that does not know the witness produces
-transcripts with the same distribution as the honest prover, so a
-transcript reveals nothing about the witness. The Fiat--Shamir
+transcripts with the same distribution as the honest prover. A
+transcript then reveals nothing about the witness. The Fiat--Shamir
 transformation removes the interaction: the prover computes $c$ itself,
-as the hash of the statement and the announcement. The best-known example is
-Schnorr's \rocq[proof of knowledge of a discrete logarithm]{schnorr_protocol}~\cite{schnorr1991efficient}.
+as a hash of the announcement and the statement (Section~\ref{sec:discussion}
+lists what our hash covers).
+
 Deployed voting systems such as Helios~\cite{adida2008helios},
 Belenios~\cite{belenios2019}, and the Swiss Post
 system~\cite{10.1007/978-3-031-15911-4_4} build their proofs from Schnorr
@@ -25,7 +28,7 @@ proofs and their compositions: conjunctions (``and''), disjunctions
 (``or''), and proofs that two discrete logarithms are equal
 (Chaum--Pedersen). Applied to ElGamal ciphertexts, these proofs show that
 a ciphertext encrypts one of a list of messages, or that it decrypts to
-a given value. Every proof of the scheme in Section~\ref{sec:schulze} is
+a given value. Every proof in our scheme (Section~\ref{sec:schulze}) is
 of this kind.
 
 \subsection{The Schulze method}\label{sec:bg:schulze}
@@ -34,8 +37,9 @@ natural winner of a ranked election is a \emph{Condorcet winner}: a
 candidate who beats every other candidate head to head. There may be
 none, because the head-to-head contests can form a cycle or end in ties.
 The Schulze method~\cite{schulze2011} always produces a winner, and it
-elects the Condorcet winner whenever there is one. It uses the ballots
-only through their pairwise counts.
+elects the Condorcet winner whenever there is one. Debian, Gentoo, and
+many other organisations that vote online with a few hundred to a few
+thousand voters use it~\cite{schulze2018}.
 
 The \rocq[\emph{pairwise count matrix}]{margin_count} $D$ (\emph{count matrix} for short) records
 pairwise preferences: $D_{ij}$ is the number of voters who rank $i$
@@ -52,10 +56,10 @@ $\min_t d_{u_t u_{t+1}}$. The strongest-path value $p_{ij}$ is the
 strength of the best path from $i$ to $j$. Candidate $w$ is a
 \rocq[\emph{Schulze winner}]{schulze_winner} if $p_{wj} \ge p_{jw}$ for every $j$: no candidate
 has a stronger path to $w$ than $w$ has back. At least one Schulze
-winner always exists: Schulze shows that the relation $p_{ij} > p_{ji}$
+winner always exists. Schulze shows that the relation $p_{ij} > p_{ji}$
 is transitive~\cite{schulze2011}, so some candidate is beaten by no one
-in this sense. A Condorcet winner $w$ is the unique one: it
-defeats every $j$, so $p_{wj} \ge d_{wj} > 0$, and nobody defeats $w$, so
+in this sense. A Condorcet winner $w$ is the unique Schulze winner. It
+defeats every $j$, so $p_{wj} \ge d_{wj} > 0$. Nobody defeats $w$, so
 every path into $w$ ends in an edge of strength $0$ and $p_{jw} = 0$.
 
 \textbf{Running example:} Five voters rank three candidates:
@@ -89,16 +93,16 @@ Their pairwise counts, defeats, and strongest paths are
       C & 3 & 3 & -
       \end{array}
 \]
-(rows are $i$, columns $j$). For instance, $D_{AB} = 3$ because ballots
+(rows are $i$, columns $j$). Here $D_{AB} = 3$ because ballots
 $1$, $4$, and $5$ rank $A$ above $B$. $D_{BC} = D_{CB} = 2$ because
 ballots $2$ and $3$ rank $B$ above $C$, ballots $4$ and $5$ rank $C$
 above $B$, and ballot $1$ ties them and counts for neither. There are two defeats, $A$ over $B$ and $C$
-over $A$, each of strength $3$; $B$ and $C$ tie $2$ to $2$. No candidate
+over $A$, each of strength $3$, and $B$ and $C$ tie $2$ to $2$. No candidate
 beats both others, so there is no Condorcet winner. $C$ has no direct
 defeat of $B$, but the path $C \to A \to B$ has weakest link $3$, so
 $p_{CB} = 3$. Every other entry of $p$ is a single defeat or $0$. $C$ is
 the unique Schulze winner, since $p_{CA} = 3 \ge p_{AC} = 0$ and $p_{CB}
-= 3 \ge p_{BC} = 0$, while $A$ fails against $C$ ($p_{AC} = 0 < 3$) and
+= 3 \ge p_{BC} = 0$. $A$ fails against $C$ ($p_{AC} = 0 < 3$), and
 $B$ fails against both.
 
 In algebraic terms, the matrix $p$ is the \rocq[closure]{is_closure} of
@@ -108,21 +112,19 @@ over paths. We call it the \emph{min-max closure}. It is
 \rocq[computable]{minmax_closure} in $O(m^3)$ operations by
 Floyd--Warshall or Kleene
 iteration~\cite{10.1007/978-3-319-66107-0_26}. Floyd--Warshall
-starts from $p = d$ and, for each candidate $k$ in turn, sets $p_{ij}
-\leftarrow \max(p_{ij}, \min(p_{ik}, p_{kj}))$: a path through $k$
+starts from $p = d$. For each candidate $k$ in turn, it sets $p_{ij}
+\leftarrow \max(p_{ij}, \min(p_{ik}, p_{kj}))$, so a path through $k$
 replaces the current best if its weaker half is stronger. In the running
 example the step $k = A$ sets $p_{CB} = \max(0, \min(d_{CA}, d_{AB})) =
-3$, and no other step changes an entry. \rocq[Three properties]{cert_ok}
-identify the closure, and our certificate proves them over encrypted
-values (Section~\ref{sec:tally}): $p_{ij} \ge d_{ij}$; $p_{ij} \ge
-\min(p_{ik}, p_{kj})$ for every $k$; and $p_{ij}$ is the strength of some
-actual path. The winner depends only on $D$, and $D$ is a sum of
-per-ballot bits. So the winner can be computed from the homomorphic sum
-of the encrypted ballots, and no individual ballot is ever decrypted.
+3$, and no other step changes an entry.
 
-The Schulze method is used by Debian, Gentoo, and many other
-organisations that vote online with a few hundred to a few thousand
-voters~\cite{schulze2018}.
+\rocq[Three properties]{cert_ok} identify the closure: $p_{ij} \ge d_{ij}$, $p_{ij} \ge
+\min(p_{ik}, p_{kj})$ for every $k$, and $p_{ij}$ is the strength of some
+actual path. Our certificate proves them over encrypted values
+(Section~\ref{sec:tally}). Since the winner depends only on $D$, and $D$
+is a sum of per-ballot bits, the winner can be computed from the
+homomorphic sum of the encrypted ballots. No individual ballot is ever
+decrypted.
 
 \subsection{Tally hiding}\label{sec:bg:hiding}
 A verifiable ranked tally that publishes the ballots allows the
@@ -133,9 +135,8 @@ Following Kryvos~\cite{kryvos2022}, a system is \emph{fully}
 tally-hiding if nobody, not even the talliers, learns anything beyond the
 result. It is \emph{publicly} tally-hiding if the talliers learn the
 aggregated tally (here $D$) and the public learns only the result.
-Kryvos states this \emph{public} privacy for honest talliers, and
-measures privacy against corrupted talliers (\emph{internal} privacy)
-against the full tally. The scheme of this paper is publicly tally-hiding except for one leak:
-the witness paths of its certificate, which reveal who wins some
-head-to-head contests and how some defeat strengths compare, but no
+Kryvos states \emph{public} privacy for honest talliers. For corrupted
+talliers it measures \emph{internal} privacy relative to the full tally.
+Our scheme is publicly tally-hiding except for one leak: the witness paths of its certificate.
+These reveal who wins some head-to-head contests and how some defeat strengths compare, but no
 count (Section~\ref{sec:security}).
