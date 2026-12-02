@@ -156,9 +156,10 @@ $(17, 96)$, and the verifier about half of that.
 \subsection{The library as a test oracle}\label{sec:eval:oracle}
 The library exposed a bug in Belenios's audit tool
 (\texttt{belenios-tool election verify}, release 3.2.0). Our certified
-prover takes randomness and witness as inputs, so it can also produce
-proofs of false statements with correctly derived Fiat--Shamir
-challenges. On 1{,}715 honest, mutated, structural, and forged boards,
+prover takes its randomness and witness as inputs, so it can also be run
+on a false statement. No correct verifier accepts the result, but its
+Fiat--Shamir challenges are derived correctly, so it passes a verifier's
+format and hash checks and reaches the checks that matter. On 1{,}715 honest, mutated, structural, and forged boards,
 the audit tool accepted 36 forged boards, each with one invalid ballot,
 and reported ``all checks passed''. The cause was one line that
 discarded the per-ballot check results. The maintainers fixed it the day
