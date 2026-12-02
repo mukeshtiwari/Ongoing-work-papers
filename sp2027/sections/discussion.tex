@@ -3,15 +3,15 @@
 \textbf{Shared key.} The mechanised tally decrypts with a single trustee
 key. A deployment shares it $n$-of-$n$ among the trustees
 (Appendix~\ref{app:extensions}). Ballots, aggregation, and parts
-(ii)--(iv) of the certificate do not change. One lemma of the shared
-variant is not yet mechanised: that $n$ accepted partial-decryption
-proofs imply a correct combined decryption.
+(ii)--(iv) of the certificate do not change.
 
 \textbf{Fiat--Shamir.} The step from the interactive proofs to
 Fiat--Shamir is not mechanised. The first ballot and the certificate have
 one challenge each, and the standard argument for special-sound
-$\Sigma$-protocols applies~\cite{afkr23}. For the batched ballot, whose
-challenges come in three rounds, a bound is open. The non-interactive
+$\Sigma$-protocols applies~\cite{afk21}. For the batched ballot, whose
+challenges come in two rounds, a bound is open. Its extractor needs
+first-round challenges that span $\mathbb{Z}_q^{m^2}$, the setting
+of~\cite{afkr23}, whose hypotheses we have not checked. The non-interactive
 theorems (\rocq{nizk_ballot_valid}, \rocq{nizk_tally_complete}) are
 completeness statements. Soundness is stated in the rewinding form of
 special soundness. Connecting the library to a formalisation of the
