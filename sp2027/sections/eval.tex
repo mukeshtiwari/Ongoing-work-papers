@@ -5,8 +5,7 @@ core except the parallel prover of Section~\ref{sec:eval:tally}. We
 compile the extracted code with OCaml 5.4.1. It uses \texttt{zarith}
 (GMP) for big-number arithmetic and SHAKE-256 from HACL$^*$ as the
 Fiat--Shamir hash. Sizes count $256$ bytes per group element and $32$
-per field element, and $1$\,MB is $2^{20}$ bytes.
-Appendix~\ref{app:backends} runs an approval ballot through
+per field element. Appendix~\ref{app:backends} runs an approval ballot through
 Peregrine~\cite{peregrine} (C and CakeML) and CertiRocq
 (WebAssembly).
 
@@ -79,8 +78,7 @@ the parallel prover can fill in the challenge and the cheap responses afterwards
 this outer loop is unverified. On a three-candidate, five-voter
 election it produces exactly the extracted prover's certificate for the
 same randomness. Table~\ref{tab:par} gives its times, about $1.5$\,ms
-of worker time (wall-clock time times twelve) per branch. The extracted
-verifier accepted all five certificates.
+per branch. The extracted verifier accepted all five certificates.
 
 \begin{table}[t]
   \caption{Trustees' wall-clock time and certificate size with twelve
@@ -155,11 +153,8 @@ $(17, 96)$, and the verifier about half of that.
 
 \subsection{The library as a test oracle}\label{sec:eval:oracle}
 The library exposed a bug in Belenios's audit tool
-(\texttt{belenios-tool election verify}, release 3.2.0). Our certified
-prover takes its randomness and witness as inputs, so it can also be run
-on a false statement. No correct verifier accepts the result, but its
-Fiat--Shamir challenges are derived correctly, so it passes a verifier's
-format and hash checks and reaches the checks that matter. On 1{,}715 honest, mutated, structural, and forged boards,
+(\texttt{belenios-tool election verify}, release 3.2.0). 
+On 1{,}715 honest, mutated, structural, and forged boards,
 the audit tool accepted 36 forged boards, each with one invalid ballot,
 and reported ``all checks passed''. The cause was one line that
 discarded the per-ballot check results. The maintainers fixed it the day
