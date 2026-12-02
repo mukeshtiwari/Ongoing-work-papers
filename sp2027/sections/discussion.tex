@@ -3,7 +3,9 @@
 \textbf{Shared key.} The mechanised tally decrypts with a single trustee
 key. A deployment shares it $n$-of-$n$ among the trustees
 (Appendix~\ref{app:extensions}). Ballots, aggregation, and parts
-(ii)--(iv) of the certificate do not change.
+(ii)--(iv) of the certificate do not use the secret key and do not
+change. Only part (i) does: it becomes one partial decryption per
+trustee.
 
 \textbf{Fiat--Shamir.} The step from the interactive proofs to
 Fiat--Shamir is not mechanised. The first ballot and the certificate have
